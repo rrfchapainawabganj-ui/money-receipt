@@ -205,6 +205,47 @@ h1{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;margin:0}
 .comp-item.c3 .progress>i{background:#7c3aed}
 .comp-item.c4 .progress>i{background:#d97706}
 
+/* OTR Analytics Strip */
+.otr-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  gap:12px;
+  margin-bottom:14px;
+  align-items:stretch;
+}
+@media (max-width:860px){.otr-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.otr-grid{grid-template-columns:1fr}}
+.otr-card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:13px;
+  padding:13px 16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:6px;
+}
+.otr-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.otr-pct{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums}
+.otr-pct.good{color:var(--ok)}
+.otr-pct.mid{color:var(--warn)}
+.otr-pct.low{color:var(--danger)}
+.otr-pct.na{color:var(--mu)}
+.otr-actions{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:13px;
+  padding:12px 14px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  min-width:175px;
+}
+.otr-meta{font-size:.72rem;color:var(--mu);white-space:nowrap}
+
 /* Workspace: Entry Form + Cash Denomination side by side */
 .workspace{
   display:grid;
@@ -680,6 +721,32 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
   </div>
 </section>
 
+<!-- Daily & Monthly OTR Section -->
+<section class="otr-grid">
+  <div class="otr-card">
+    <div class="otr-head">
+      <span class="kpi-label">Daily OTR (<span id="otrDailyLabel">Today</span>)</span>
+      <span class="otr-pct na" id="kpiDailyOtr">--%</span>
+    </div>
+    <div class="progress"><i id="barDailyOtr"></i></div>
+    <span class="kpi-sub" id="kpiDailyOtrSub">Sync Omni schedule to calculate</span>
+  </div>
+  <div class="otr-card">
+    <div class="otr-head">
+      <span class="kpi-label">Monthly OTR (<span id="otrMonthlyLabel">Month</span>)</span>
+      <span class="otr-pct na" id="kpiMonthlyOtr">--%</span>
+    </div>
+    <div class="progress"><i id="barMonthlyOtr"></i></div>
+    <span class="kpi-sub" id="kpiMonthlyOtrSub">Sync Omni schedule to calculate</span>
+  </div>
+  <div class="otr-actions">
+    <button type="button" class="sm" id="syncOtrBtn">&#8635; Sync Omni OTR</button>
+    <input type="file" id="scheduleUploadFile" accept=".xls,.xlsx,.csv,.tsv" style="display:none">
+    <button type="button" class="ghost" id="uploadScheduleBtn" style="padding:4px 9px;font-size:.75rem">Upload Schedule</button>
+    <span class="otr-meta" id="scheduleSyncMeta">Schedule: Not synced</span>
+  </div>
+</section>
+
 <section class="comp-bar">
   <div class="comp-item c1">
     <div class="comp-top"><span class="comp-name">Savings</span><span class="comp-amt" id="compSavings">0</span></div>
@@ -888,7 +955,7 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
       <div class="tw" style="max-height:55vh;overflow-y:auto">
         <table class="l">
           <thead>
-            <tr><th>Code</th><th>Name</th><th>Mobile</th><th>Samity</th><th></th></tr>
+            <tr><th>Code</th><th>Name</th><th>Samity</th><th class="n">Installment</th><th class="n">Paid</th><th class="n">Due</th><th></th></tr>
           </thead>
           <tbody id="remainingRows"></tbody>
         </table>
@@ -918,7 +985,8 @@ var db={
   vouchers:[],
   members:{},
   groups:{},
-  branchMap:{}
+  branchMap:{},
+  schedule:{}
 };
 try{var s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s));}catch(e){}
 if(!db.settings)db.settings={};
@@ -928,6 +996,7 @@ if(!db.vouchers)db.vouchers=[];
 if(!db.members)db.members={};
 if(!db.groups)db.groups={};
 if(!db.branchMap)db.branchMap={};
+if(!db.schedule)db.schedule={};
 if(db.settings.branch==="161503-Ranihati  Branch" && !db.settings.branchFromOmni){
   db.settings.branch="";
 }
@@ -1004,6 +1073,9 @@ function setActiveDate(d){
   render();
   if(getGasUrl() && db.settings.gasAuto!==false){
     pullDateFromSheet(activeDate,true);
+  }
+  if(bridgeReady && !getScheduleBucket(monthKeyOf(activeDate))){
+    syncScheduleFromOmni(activeDate,true);
   }
 }
 
@@ -1319,7 +1391,7 @@ window.addEventListener("message",function(e){
     bridgeReady=true;
     return;
   }
-  if(e.data.type==="MR_OMNI_RESULT" || e.data.type==="MR_OMNI_GROUP_RESULT" || e.data.type==="MR_OMNI_BRANCH_RESULT"){
+  if(e.data.type==="MR_OMNI_RESULT" || e.data.type==="MR_OMNI_GROUP_RESULT" || e.data.type==="MR_OMNI_BRANCH_RESULT" || e.data.type==="MR_OMNI_SCHEDULE_RESULT"){
     var cb=pending[e.data.reqId];
     if(cb){delete pending[e.data.reqId];cb(e.data);}
   }
@@ -1363,6 +1435,7 @@ function syncBranchFromOmni(silent){
       }
       updateBranchBadge();
       if(!silent)showToast("Branch synced: "+$("branch").value);
+      maybeAutoSyncSchedule(bCode, codeChanged);
     }else{
       setOmniStatus(false,res && res.omniTabFound?"Omni Login Required":"Omni Tab Not Open");
       updateBranchBadge();
@@ -1876,10 +1949,6 @@ function render(){
 
   var grandTotal=sumGS+sumWS+sumLT+sumIN;
   var totalSavings=sumGS+sumWS+sumLT;
-  var allMembers=getLocalMembers();
-  var totalMembers=allMembers.length;
-  var collectedKnown=allMembers.filter(function(m){return paidCodes.has(m.code);}).length;
-  var remainingCount=Math.max(0,totalMembers-collectedKnown);
 
   $("listSummary").textContent="Total: "+grandTotal.toLocaleString("en-US");
   $("kpiGrandTotal").textContent="৳ "+grandTotal.toLocaleString("en-US");
@@ -1887,8 +1956,6 @@ function render(){
   $("kpiSavingsTotal").textContent="৳ "+totalSavings.toLocaleString("en-US");
   $("kpiLoanTotal").textContent="৳ "+sumIN.toLocaleString("en-US");
   $("kpiLoanShare").textContent=(grandTotal>0?Math.round((sumIN/grandTotal)*100):0)+"% of daily total";
-  $("kpiRemaining").textContent=remainingCount.toLocaleString("en-US");
-  $("kpiMemberStats").textContent="Collected: "+paidCodes.size+" / "+totalMembers+" members";
 
   $("compSavings").textContent="৳ "+sumGS.toLocaleString("en-US");
   $("compWilling").textContent="৳ "+sumWS.toLocaleString("en-US");
@@ -1900,28 +1967,438 @@ function render(){
   $("barWilling").style.width=pct(sumWS)+"%";
   $("barTerm").style.width=pct(sumLT)+"%";
   $("barLoan").style.width=pct(sumIN)+"%";
+
+  renderOtrAndRemaining(paidCodes);
 }
 
-/* Remaining Members Modal */
-function renderRemainingList(){
-  var paidCodes=new Set();
-  db.vouchers.forEach(function(v){if(v.date===activeDate && v.code)paidCodes.add(String(v.code));});
-  var q=($("remainingSearch").value||"").trim().toLowerCase();
-  var list=getLocalMembers().filter(function(m){
-    if(paidCodes.has(m.code))return false;
-    if(!q)return true;
-    return m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || (m.samity||"").toLowerCase().includes(q);
+/* =========================================================
+   Repay Schedule Auto-Sync (RepayScdCollec) + Daily/Monthly OTR
+   ========================================================= */
+function monthKeyOf(isoDate){return String(isoDate||today()).slice(0,7);}
+function monthBoundsDmy(ym){
+  var p=ym.split("-").map(Number);
+  var y=p[0],m=p[1];
+  var lastDay=new Date(y,m,0).getDate();
+  var mm=String(m).padStart(2,"0");
+  return {
+    fromDate:"01/"+mm+"/"+y,
+    toDate:String(lastDay).padStart(2,"0")+"/"+mm+"/"+y,
+    label:(MONTHS[m-1]||mm)+" "+y
+  };
+}
+
+function getScheduleBucket(ym){
+  return (db.schedule && db.schedule[ym])?db.schedule[ym]:null;
+}
+
+function getLoanPaidMapByDate(ym){
+  var map={};
+  db.vouchers.forEach(function(v){
+    if(!v.date || v.date.slice(0,7)!==ym || !v.code)return;
+    var k=v.date+"|"+String(v.code);
+    map[k]=(map[k]||0)+(Number(v["in"])||0);
   });
-  $("remainingModalTitle").textContent="Remaining Members ("+list.length+") — "+fmtVoucherDate(activeDate);
-  $("remainingRows").innerHTML=list.length?list.map(function(m){
+  return map;
+}
+
+function computeOtrStats(){
+  var ym=monthKeyOf(activeDate);
+  var bucket=getScheduleBucket(ym);
+  var items=(bucket && Array.isArray(bucket.items))?bucket.items:[];
+  var paidByDateCode=getLoanPaidMapByDate(ym);
+
+  // Aggregate scheduled rows by date|code in case a member has multiple loans
+  var dailyMap={}, monthlyMap={};
+  items.forEach(function(it){
+    if(!it.code)return;
+    var d=it.date||activeDate;
+    var mk=d+"|"+it.code;
+    if(!monthlyMap[mk]){
+      monthlyMap[mk]={
+        date:d,code:it.code,name:it.name||"",samity:it.samity||"",mobile:it.mobile||"",
+        installment:0,omniCollected:0
+      };
+    }
+    monthlyMap[mk].installment+=(Number(it.installment)||0);
+    monthlyMap[mk].omniCollected+=(Number(it.omniCollected)||0);
+    if(d===activeDate){
+      dailyMap[it.code]=monthlyMap[mk];
+    }
+  });
+
+  var dailyRec=0,dailyOnTime=0,dailyPaidTotal=0,dailyRemaining=[];
+  var dailySchedCount=0,dailyDoneCount=0;
+  Object.keys(dailyMap).forEach(function(code){
+    var row=dailyMap[code];
+    var appPaid=paidByDateCode[activeDate+"|"+code]||0;
+    var paid=Math.max(appPaid,row.omniCollected||0);
+    var inst=row.installment||0;
+    var onTime=Math.min(paid,inst);
+    var due=Math.max(0,inst-paid);
+    dailySchedCount++;
+    dailyRec+=inst;
+    dailyOnTime+=onTime;
+    dailyPaidTotal+=paid;
+    if(due<=0 && inst>0)dailyDoneCount++;
+    else if(inst>0 || paid<=0){
+      dailyRemaining.push({
+        code:code,
+        name:row.name||(db.members[code]&&db.members[code].name)||("Member "+code),
+        samity:row.samity||(db.members[code]&&db.members[code].samity)||"",
+        mobile:row.mobile||(db.members[code]&&db.members[code].mobile)||"",
+        installment:inst,
+        paid:paid,
+        due:due
+      });
+    }
+  });
+
+  var monthRec=0,monthOnTime=0,monthPaidTotal=0;
+  Object.keys(monthlyMap).forEach(function(mk){
+    var row=monthlyMap[mk];
+    var appPaid=paidByDateCode[mk]||0;
+    var paid=Math.max(appPaid,row.omniCollected||0);
+    var inst=row.installment||0;
+    monthRec+=inst;
+    monthOnTime+=Math.min(paid,inst);
+    monthPaidTotal+=paid;
+  });
+
+  return {
+    ym:ym,
+    bucket:bucket,
+    hasSchedule:items.length>0,
+    dailySchedCount:dailySchedCount,
+    dailyDoneCount:dailyDoneCount,
+    dailyRec:dailyRec,
+    dailyOnTime:dailyOnTime,
+    dailyPaidTotal:dailyPaidTotal,
+    dailyOtr:dailyRec>0?((dailyOnTime/dailyRec)*100):null,
+    dailyRemaining:dailyRemaining,
+    monthRec:monthRec,
+    monthOnTime:monthOnTime,
+    monthPaidTotal:monthPaidTotal,
+    monthOtr:monthRec>0?((monthOnTime/monthRec)*100):null
+  };
+}
+
+function setOtrBadge(pctEl,barEl,val){
+  if(val===null || isNaN(val)){
+    pctEl.textContent="--%";
+    pctEl.className="otr-pct na";
+    barEl.style.width="0%";
+    return;
+  }
+  var clamped=Math.max(0,Math.min(100,val));
+  pctEl.textContent=val.toFixed(2)+"%";
+  pctEl.className="otr-pct "+(val>=95?"good":(val>=80?"mid":"low"));
+  barEl.style.width=clamped+"%";
+  barEl.style.background=val>=95?"var(--ok)":(val>=80?"var(--warn)":"var(--danger)");
+}
+
+function renderOtrAndRemaining(paidCodes){
+  var st=computeOtrStats();
+  var bounds=monthBoundsDmy(st.ym);
+
+  $("otrDailyLabel").textContent=fmtVoucherDate(activeDate);
+  $("otrMonthlyLabel").textContent=bounds.label;
+
+  setOtrBadge($("kpiDailyOtr"),$("barDailyOtr"),st.dailyOtr);
+  setOtrBadge($("kpiMonthlyOtr"),$("barMonthlyOtr"),st.monthOtr);
+
+  if(st.hasSchedule){
+    if(st.dailyRec>0){
+      $("kpiDailyOtrSub").textContent="৳ "+st.dailyOnTime.toLocaleString("en-US")+" / ৳ "+st.dailyRec.toLocaleString("en-US")+" ("+st.dailyDoneCount+"/"+st.dailySchedCount+" paid)";
+    }else{
+      $("kpiDailyOtrSub").textContent="No installment scheduled on "+fmtVoucherDate(activeDate);
+    }
+    if(st.monthRec>0){
+      $("kpiMonthlyOtrSub").textContent="৳ "+st.monthOnTime.toLocaleString("en-US")+" / ৳ "+st.monthRec.toLocaleString("en-US");
+    }else{
+      $("kpiMonthlyOtrSub").textContent="No monthly schedule data";
+    }
+    var syncTime=st.bucket && st.bucket.syncedAt?new Date(st.bucket.syncedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+    $("scheduleSyncMeta").textContent="Synced ("+st.bucket.items.length+" rows"+(syncTime?" • "+syncTime:"")+")";
+  }else{
+    $("kpiDailyOtrSub").textContent="Sync Omni schedule to calculate";
+    $("kpiMonthlyOtrSub").textContent="Sync Omni schedule to calculate";
+    $("scheduleSyncMeta").textContent="Schedule: Not synced";
+  }
+
+  // Members Remaining KPI: prefer scheduled members for activeDate; fallback to saved member list
+  if(st.dailySchedCount>0){
+    var dueSum=st.dailyRemaining.reduce(function(s,x){return s+(x.due||0);},0);
+    $("kpiRemaining").textContent=st.dailyRemaining.length.toLocaleString("en-US");
+    $("kpiMemberStats").textContent="Due: ৳ "+dueSum.toLocaleString("en-US")+" ("+st.dailyDoneCount+"/"+st.dailySchedCount+")";
+  }else{
+    var allMembers=getLocalMembers();
+    var totalMembers=allMembers.length;
+    var collectedKnown=allMembers.filter(function(m){return paidCodes.has(m.code);}).length;
+    var remainingCount=Math.max(0,totalMembers-collectedKnown);
+    $("kpiRemaining").textContent=remainingCount.toLocaleString("en-US");
+    $("kpiMemberStats").textContent="Collected: "+paidCodes.size+" / "+totalMembers+" members";
+  }
+}
+
+/* Parse RepayScdCollec Excel/CSV rows flexibly */
+function parseScheduleRows(rows, fallbackDate){
+  if(!rows || !rows.length)return [];
+  var hi=-1,map=null;
+  var scanMax=Math.min(rows.length,35);
+
+  for(var i=0;i<scanMax;i++){
+    var nc=(rows[i]||[]).map(function(c){return normCell(c).toLowerCase().replace(/[^a-z0-9]/g,"");});
+    var idxCode=nc.findIndex(function(c){
+      return /^(membercode|memberno|customercode|customerno|custno|custid|memcode|loaneecode|memberid|code)$/.test(c);
+    });
+    var idxInst=nc.findIndex(function(c){
+      return /^(installment|installmentamount|installmentamt|instamt|instamount|recoverable|totalrecoverable|loanrecoverable|scheduleamount|scheduleamt|demand|receivable|dueamount|totaldue|repayamount|emi)$/.test(c)
+        || c.indexOf("installment")>=0 || c.indexOf("recoverable")>=0;
+    });
+    var idxPrin=nc.findIndex(function(c){return /^(principal|prin|principaldue|prinrecoverable|principalrecoverable)$/.test(c);});
+    var idxInt=nc.findIndex(function(c){return /^(interest|int|servicecharge|intdue|interestrecoverable|sc)$/.test(c);});
+
+    if(idxCode>=0 && (idxInst>=0 || idxPrin>=0)){
+      hi=i;
+      var idxMemberName=nc.findIndex(function(c){return /^(membername|customername|borrowername|loaneename|memname|custname)$/.test(c);});
+      var idxPlainName=nc.findIndex(function(c){return c==="name";});
+      var idxSamity=nc.findIndex(function(c){return /^(samity|samityname|center|centername|groupname|somity|somityname)$/.test(c);});
+      if(idxSamity<0 && idxMemberName>=0 && idxPlainName>=0 && idxPlainName!==idxMemberName)idxSamity=idxPlainName;
+      var idxDate=nc.findIndex(function(c){
+        return /^(collectiondate|scheduledate|installmentdate|repaydate|duedate|meetingdate|trandate|date)$/.test(c)
+          || c.indexOf("date")>=0;
+      });
+      var idxColl=nc.findIndex(function(c){
+        return /^(collection|collected|recovered|realized|paid|totalcollection|loancollection|collamt|collectionamount)$/.test(c)
+          || (c.indexOf("collect")>=0 && c.indexOf("date")<0);
+      });
+      var idxMob=nc.findIndex(function(c){return c.indexOf("mobile")>=0 || c.indexOf("phone")>=0;});
+
+      map={
+        code:idxCode,
+        name:idxMemberName>=0?idxMemberName:idxPlainName,
+        samity:idxSamity,
+        mobile:idxMob,
+        date:idxDate,
+        inst:idxInst,
+        prin:idxPrin,
+        intr:idxInt,
+        coll:idxColl
+      };
+      break;
+    }
+  }
+  if(!map)return [];
+
+  var out=[];
+  var lastSamity="",lastDate=fallbackDate||activeDate;
+
+  for(var r=hi+1;r<rows.length;r++){
+    var row=rows[r];
+    if(!row || !row.length)continue;
+
+    var rowJoined=row.map(normCell).join(" ").toLowerCase();
+    if(/(grand\s*total|sub\s*total|branch\s*total|samity\s*total|total\s*:)/.test(rowJoined))continue;
+
+    var rawSamity=map.samity>=0?normCell(row[map.samity]):"";
+    if(rawSamity && !/^total/i.test(rawSamity))lastSamity=rawSamity;
+
+    var rawDate=map.date>=0?normCell(row[map.date]):"";
+    if(rawDate){
+      var parsedD=parseAnyDate(rawDate);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(parsedD))lastDate=parsedD;
+    }
+
+    var code=cleanCode(row[map.code]);
+    if(!code || !/\d/.test(code) || /^total/i.test(code))continue;
+
+    var name=map.name>=0?normCell(row[map.name]):"";
+    if(/^total/i.test(name))continue;
+
+    var inst=0;
+    if(map.inst>=0){
+      inst=cleanNum(row[map.inst]);
+    }else{
+      inst=(map.prin>=0?cleanNum(row[map.prin]):0)+(map.intr>=0?cleanNum(row[map.intr]):0);
+    }
+    var coll=map.coll>=0?cleanNum(row[map.coll]):0;
+    var mobile=map.mobile>=0?cleanMobile(row[map.mobile]):"";
+
+    if(inst<=0 && coll<=0)continue;
+
+    var cached=db.members[code]||{};
+    var finalName=name||cached.name||("Member "+code);
+    var finalSamity=rawSamity||lastSamity||cached.samity||"";
+    var finalMobile=mobile||cached.mobile||"";
+
+    if(finalName && finalName!==("Member "+code)){
+      db.members[code]=Object.assign(cached,{
+        name:finalName,
+        mobile:finalMobile,
+        samity:finalSamity
+      });
+    }
+
+    out.push({
+      date:lastDate,
+      code:code,
+      name:finalName,
+      samity:finalSamity,
+      mobile:finalMobile,
+      installment:inst,
+      omniCollected:coll
+    });
+  }
+  return out;
+}
+
+function saveParsedSchedule(items, ym, brCode){
+  if(!db.schedule)db.schedule={};
+  // Group parsed items by their month (or fallback to ym)
+  var byMonth={};
+  items.forEach(function(it){
+    var m=monthKeyOf(it.date||activeDate);
+    if(!byMonth[m])byMonth[m]=[];
+    byMonth[m].push(it);
+  });
+  var keys=Object.keys(byMonth);
+  if(!keys.length && ym){
+    db.schedule[ym]={syncedAt:new Date().toISOString(),branchCode:brCode||"",items:[]};
+  }else{
+    keys.forEach(function(m){
+      db.schedule[m]={syncedAt:new Date().toISOString(),branchCode:brCode||"",items:byMonth[m]};
+    });
+  }
+  persist();
+  updateMemberCount();
+  render();
+}
+
+function base64ToUint8Array(b64){
+  var bin=atob(b64);
+  var len=bin.length;
+  var bytes=new Uint8Array(len);
+  for(var i=0;i<len;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+
+var scheduleSyncing=false;
+function syncScheduleFromOmni(targetDate, silent){
+  if(scheduleSyncing)return;
+  var d=targetDate||activeDate;
+  var ym=monthKeyOf(d);
+  var bounds=monthBoundsDmy(ym);
+  var brCode=(db.settings.branchCode||"").trim();
+  if(!brCode){
+    var m=($("branch").value||"").trim().match(/^(\d{4,8})/);
+    if(m)brCode=m[1];
+  }
+
+  scheduleSyncing=true;
+  $("scheduleSyncMeta").textContent="Syncing Omni schedule...";
+  if(!silent)showToast("Fetching Omni Repay Schedule ("+bounds.label+")...");
+
+  sendBridge("MR_OMNI_SCHEDULE",{
+    fromDate:bounds.fromDate,
+    toDate:bounds.toDate,
+    branchCode:brCode,
+    fieldOfficer:"0",
+    prdCd:"ALL",
+    fre:"All"
+  },25000).then(function(res){
+    scheduleSyncing=false;
+    if(!res || !res.ok || !res.base64){
+      throw new Error((res && res.error)||"Empty schedule response");
+    }
+    if(typeof XLSX==="undefined"){
+      throw new Error("Excel parser library not loaded");
+    }
+    var bytes=base64ToUint8Array(res.base64);
+    var wb=XLSX.read(bytes,{type:"array"});
+    var allItems=[];
+    wb.SheetNames.forEach(function(shName){
+      var rows=XLSX.utils.sheet_to_json(wb.Sheets[shName],{header:1,raw:false,defval:""});
+      allItems=allItems.concat(parseScheduleRows(rows,d));
+    });
+    saveParsedSchedule(allItems,ym,res.branchCode||brCode);
+    if(!silent){
+      showToast(allItems.length?("OTR Schedule synced ("+allItems.length+" rows)"):("Schedule synced (0 rows found for "+bounds.label+")"));
+    }
+  }).catch(function(err){
+    scheduleSyncing=false;
+    render();
+    if(!silent)showToast("OTR Sync: "+err.message,true);
+  });
+}
+
+function maybeAutoSyncSchedule(branchCode, branchChanged){
+  var ym=monthKeyOf(activeDate);
+  var existing=getScheduleBucket(ym);
+  var stale=!existing || branchChanged || (existing.branchCode && branchCode && existing.branchCode!==branchCode);
+  if(stale){
+    syncScheduleFromOmni(activeDate,true);
+  }
+}
+
+$("syncOtrBtn").addEventListener("click",function(){
+  syncScheduleFromOmni(activeDate,false);
+});
+
+$("uploadScheduleBtn").addEventListener("click",function(){
+  $("scheduleUploadFile").click();
+});
+$("scheduleUploadFile").addEventListener("change",function(){
+  var file=this.files && this.files[0];
+  var ref=this;
+  if(!file)return;
+  readUploadedSpreadsheet(file,function(sheets){
+    ref.value="";
+    var allItems=[];
+    sheets.forEach(function(rows){
+      allItems=allItems.concat(parseScheduleRows(rows,activeDate));
+    });
+    if(!allItems.length){
+      showToast("No schedule rows detected in file",true);
+      return;
+    }
+    saveParsedSchedule(allItems,monthKeyOf(activeDate),db.settings.branchCode||"");
+    showToast("Schedule loaded ("+allItems.length+" rows)");
+  });
+});
+
+/* Remaining Members Modal (Schedule-aware with Installment, Paid, Due) */
+function renderRemainingList(){
+  var st=computeOtrStats();
+  var q=($("remainingSearch").value||"").trim().toLowerCase();
+  var rowsList=[];
+
+  if(st.dailySchedCount>0){
+    rowsList=st.dailyRemaining;
+  }else{
+    var paidCodes=new Set();
+    db.vouchers.forEach(function(v){if(v.date===activeDate && v.code)paidCodes.add(String(v.code));});
+    rowsList=getLocalMembers().filter(function(m){return !paidCodes.has(m.code);}).map(function(m){
+      return {code:m.code,name:m.name,samity:m.samity||"",mobile:m.mobile||"",installment:0,paid:0,due:0};
+    });
+  }
+
+  var filtered=rowsList.filter(function(m){
+    if(!q)return true;
+    return (m.name||"").toLowerCase().includes(q) || (m.code||"").toLowerCase().includes(q) || (m.samity||"").toLowerCase().includes(q);
+  });
+
+  $("remainingModalTitle").textContent="Remaining Members ("+filtered.length+") — "+fmtVoucherDate(activeDate);
+  $("remainingRows").innerHTML=filtered.length?filtered.map(function(m){
     return '<tr>'
       +'<td>'+esc(m.code)+'</td>'
       +'<td>'+esc(m.name)+'</td>'
-      +'<td>'+esc(m.mobile||"")+'</td>'
       +'<td>'+esc(m.samity||"")+'</td>'
-      +'<td><button type="button" class="sm" data-pick="'+esc(m.code)+'">Select</button></td>'
+      +'<td class="n">'+(m.installment?m.installment.toLocaleString("en-US"):"-")+'</td>'
+      +'<td class="n">'+(m.paid?m.paid.toLocaleString("en-US"):"0")+'</td>'
+      +'<td class="n"><strong>'+(m.due?m.due.toLocaleString("en-US"):"-")+'</strong></td>'
+      +'<td><button type="button" class="sm" data-pick="'+esc(m.code)+'" data-due="'+(m.due||0)+'">Select</button></td>'
       +'</tr>';
-  }).join(""):'<tr><td colspan="5" style="color:var(--mu);text-align:center;padding:16px">All saved members collected!</td></tr>';
+  }).join(""):'<tr><td colspan="7" style="color:var(--mu);text-align:center;padding:16px">All members collected!</td></tr>';
 }
 
 $("remainingCard").addEventListener("click",function(){
@@ -1934,15 +2411,22 @@ $("remainingModal").addEventListener("click",function(e){if(e.target===$("remain
 $("remainingSearch").addEventListener("input",renderRemainingList);
 $("remainingRows").addEventListener("click",function(e){
   var code=e.target.getAttribute("data-pick");
-  if(code && db.members[code]){
-    var m=db.members[code];
-    applyMember({
-      code:code,name:m.name,mobile:m.mobile||"",samity:m.samity||"",group:m.group||"",
-      gs:m.gs??"",ws:m.ws??"",lt:m.lt??"","in":m["in"]??""
-    });
-    $("remainingModal").classList.remove("open");
-    $("gs").focus();
-  }
+  if(!code)return;
+  var dueVal=Number(e.target.getAttribute("data-due"))||0;
+  var m=db.members[code]||{};
+  applyMember({
+    code:code,
+    name:m.name||"",
+    mobile:m.mobile||"",
+    samity:m.samity||"",
+    group:m.group||"",
+    gs:m.gs??"",
+    ws:m.ws??"",
+    lt:m.lt??"",
+    "in":dueVal>0?dueVal:(m["in"]??"")
+  });
+  $("remainingModal").classList.remove("open");
+  $("gs").focus();
 });
 
 /* Table Actions (Edit / PDF / Delete) */
