@@ -790,6 +790,7 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
     <h2 class="card-title" id="vouchersHeading">Vouchers</h2>
     <div class="btn-group">
       <input type="file" id="voucherImportFile" accept=".xls,.xlsx,.csv,.tsv" style="display:none">
+      <button type="button" class="sm" id="pullSheetBtn" title="Pull latest edits from Google Sheet">&#8635; Sync Sheet</button>
       <button type="button" class="sm" id="importSheetBtn">Import Sheet</button>
       <button type="button" class="sm" id="exp">Export CSV</button>
       <span class="sum-chip" id="listSummary">Total: 0</span>
@@ -1001,6 +1002,9 @@ function setActiveDate(d){
   cancelEdit();
   renderDateTabs();
   render();
+  if(getGasUrl() && db.settings.gasAuto!==false){
+    pullDateFromSheet(activeDate,true);
+  }
 }
 
 function renderDateTabs(){
@@ -1222,6 +1226,54 @@ $("restoreDriveBtn").addEventListener("click",function(){
   }).catch(function(err){
     showToast("Restore failed: "+err.message,true);
   });
+});
+
+/* 2-Way Sync: Pull live edits from Google Sheet for activeDate */
+function pullDateFromSheet(targetDate, silent){
+  var d=targetDate||activeDate;
+  if(!getGasUrl()){
+    if(!silent)showToast("Set Apps Script URL in Settings first",true);
+    return;
+  }
+  if(!silent)showToast("Syncing "+fmtVoucherDate(d)+" from Google Sheet...");
+  driveGet("pull_date","&date="+encodeURIComponent(d)).then(function(res){
+    if(!res || !res.ok)return;
+    if(!res.exists){
+      if(!silent)showToast("No Google Sheet tab yet for "+fmtVoucherDate(d));
+      return;
+    }
+    var incoming=Array.isArray(res.vouchers)?res.vouchers:[];
+    // Preserve denom counts if matching serial+code existed locally
+    var oldByKey={};
+    db.vouchers.forEach(function(v){
+      if(v.date===d)oldByKey[String(v.serial)+"|"+String(v.code)]=v;
+    });
+    var mergedForDate=incoming.map(function(v){
+      var prev=oldByKey[String(v.serial)+"|"+String(v.code)];
+      if(prev && prev.denom)v.denom=prev.denom;
+      if(v.code && v.name && v.name!=="-"){
+        var m=db.members[v.code]||{};
+        db.members[v.code]=Object.assign(m,{
+          name:v.name,
+          mobile:v.mobile||m.mobile||"",
+          samity:v.samity||m.samity||""
+        });
+      }
+      return v;
+    });
+    db.vouchers=db.vouchers.filter(function(v){return v.date!==d;}).concat(mergedForDate);
+    persist();
+    updateMemberCount();
+    renderDateTabs();
+    render();
+    if(!silent)showToast("Synced "+mergedForDate.length+" rows from Google Sheet");
+  }).catch(function(err){
+    if(!silent)showToast("Sheet sync failed: "+err.message,true);
+  });
+}
+
+$("pullSheetBtn").addEventListener("click",function(){
+  pullDateFromSheet(activeDate,false);
 });
 
 /* Number to Words */
