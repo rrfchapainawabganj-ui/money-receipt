@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Receipt</title>
 <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M20 14h24a2 2 0 0 1 2 2v34l-5-3-5 3-4-3-4 3-5-3-5 3V16a2 2 0 0 1 2-2z' fill='%23ffffff'/%3E%3Crect x='24' y='22' width='16' height='3.5' rx='1.5' fill='%230f766e'/%3E%3Crect x='24' y='29' width='16' height='3.5' rx='1.5' fill='%230f766e'/%3E%3Crect x='24' y='36' width='10' height='3.5' rx='1.5' fill='%230f766e'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
   --bg:#f1f5f9;
@@ -303,10 +304,13 @@ table.l{width:100%;border-collapse:collapse;font-size:.84rem}
   border-bottom:1px solid var(--bd);
 }
 .modal-head strong{font-size:.95rem}
-.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px;max-height:78vh;overflow-y:auto}
 .inline-input{display:flex;gap:6px;align-items:center}
 .inline-input input{flex:1}
 .modal-sep{border:0;border-top:1px solid var(--bd);margin:4px 0}
+.field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.field-head label{margin-bottom:0}
+.count-tag{font-size:.72rem;font-weight:700;color:var(--ac);background:var(--ac-soft);padding:2px 8px;border-radius:999px}
 .chk-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--tx);cursor:pointer;user-select:none}
 .chk-row input[type="checkbox"]{width:auto;margin:0;accent-color:var(--ac);cursor:pointer}
 .drive-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -525,6 +529,18 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
         <button type="button" class="sm" id="backupDriveBtn">Backup Now</button>
         <button type="button" class="sm" id="restoreDriveBtn">Restore from Drive</button>
       </div>
+      <hr class="modal-sep">
+      <div class="field">
+        <div class="field-head">
+          <label for="memberExcelFile">Member List (Excel / CSV)</label>
+          <span class="count-tag" id="memberCountTag">0 saved</span>
+        </div>
+        <div class="drive-actions">
+          <input type="file" id="memberExcelFile" accept=".xls,.xlsx,.csv,.tsv" style="display:none">
+          <button type="button" class="sm" id="uploadMembersBtn">Upload Excel / CSV</button>
+          <button type="button" class="sm danger" id="clearMembersBtn">Clear Members</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -673,6 +689,7 @@ $("restoreDriveBtn").addEventListener("click",function(){
     $("gasUrl").value=db.settings.gasUrl||"";
     $("gasAuto").checked=db.settings.gasAuto!==false;
     updateBranchBadge();
+    updateMemberCount();
     render();
     showToast("Restored ("+(db.vouchers.length)+" vouchers)");
   }).catch(function(err){
@@ -1066,6 +1083,7 @@ $("save").addEventListener("click",function(){
     gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"]
   };
   db.vouchers.push(v);persist();
+  updateMemberCount();
   clearForm();
   render();
   if(getGasUrl() && db.settings.gasAuto!==false){
@@ -1172,6 +1190,206 @@ $("exp").addEventListener("click",function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   a.download="money-receipts-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();
 });
+
+
+/* Member Excel / CSV Importer */
+function updateMemberCount(){
+  var el=$("memberCountTag");
+  if(!el)return;
+  var count=Object.keys(db.members||{}).filter(function(k){
+    var m=db.members[k];
+    return m && m.name && m.name!=="-";
+  }).length;
+  el.textContent=count+" saved";
+}
+
+function normCell(v){
+  return String(v==null?"":v).replace(/\s+/g," ").trim();
+}
+
+function cleanMobile(v){
+  var s=normCell(v).replace(/[^\d+]/g,"");
+  if(/^\d{10}$/.test(s) && s.charAt(0)==="1")s="0"+s;
+  return s;
+}
+
+function cleanCode(v){
+  var s=normCell(v);
+  if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,"");
+  return s;
+}
+
+function parseDelimitedText(text){
+  text=String(text||"").replace(/^\uFEFF/,"");
+  var first=text.split(/\r?\n/).find(function(l){return l.trim();})||"";
+  var delim=first.indexOf("\t")>=0?"\t":",";
+  var rows=[],row=[],field="",inQ=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(inQ){
+      if(ch==='"' && text[i+1]==='"'){field+='"';i++;}
+      else if(ch==='"')inQ=false;
+      else field+=ch;
+    }else if(ch==='"' && field===""){inQ=true;}
+    else if(ch===delim){row.push(field);field="";}
+    else if(ch==="\n" || ch==="\r"){
+      if(ch==="\r" && text[i+1]==="\n")i++;
+      row.push(field);field="";rows.push(row);row=[];
+    }else{field+=ch;}
+  }
+  if(field!=="" || row.length){row.push(field);rows.push(row);}
+  return rows;
+}
+
+function importMemberRows(rows){
+  if(!rows || !rows.length)return 0;
+  var hi=-1,map=null;
+  var scanLimit=Math.min(rows.length,15);
+
+  for(var i=0;i<scanLimit;i++){
+    var rawCells=(rows[i]||[]).map(function(c){return normCell(c).toLowerCase();});
+    var normCells=rawCells.map(function(c){return c.replace(/[^a-z0-9]/g,"");});
+
+    var idxCode=normCells.findIndex(function(c){
+      return /^(membercode|customercode|customerno|memcode|code|custno|custid|memberid)$/.test(c);
+    });
+    var idxMemberName=normCells.findIndex(function(c){
+      return /^(membername|customername|memname|custname)$/.test(c);
+    });
+    var idxPlainName=normCells.findIndex(function(c){
+      return c==="name";
+    });
+    var idxSamity=normCells.findIndex(function(c){
+      return /^(samity|samityname|center|centername|groupname|somity|somityname)$/.test(c);
+    });
+    var idxMobile=normCells.findIndex(function(c){
+      return /^(phonemobile|mobile|mobileno|phone|phoneno|contact|contactno|cell)$/.test(c) || c.indexOf("mobile")>=0 || c.indexOf("phone")>=0;
+    });
+
+    var idxName=idxMemberName>=0?idxMemberName:idxPlainName;
+    if(idxSamity<0 && idxMemberName>=0 && idxPlainName>=0 && idxPlainName!==idxMemberName){
+      idxSamity=idxPlainName;
+    }
+
+    if(idxCode>=0 && idxName>=0){
+      hi=i;
+      map={code:idxCode,name:idxName,mobile:idxMobile,samity:idxSamity};
+      break;
+    }
+  }
+
+  // Fallback if no header row matched: detect columns by data pattern
+  if(!map){
+    var startRow=0;
+    var sample=rows.find(function(r){return r && r.filter(function(c){return normCell(c)!=="";}).length>=2;})||[];
+    var nonEmptyIdx=[];
+    for(var c=0;c<sample.length;c++){if(normCell(sample[c])!=="")nonEmptyIdx.push(c);}
+    if(nonEmptyIdx.length>=4){
+      map={samity:nonEmptyIdx[0],code:nonEmptyIdx[1],mobile:nonEmptyIdx[2],name:nonEmptyIdx[3]};
+    }else if(nonEmptyIdx.length>=2){
+      map={code:nonEmptyIdx[0],name:nonEmptyIdx[1],mobile:nonEmptyIdx[2]??-1,samity:-1};
+    }else{
+      return 0;
+    }
+    hi=startRow-1;
+  }
+
+  var added=0;
+  for(var r=hi+1;r<rows.length;r++){
+    var row=rows[r];
+    if(!row || !row.length)continue;
+    var code=cleanCode(row[map.code]);
+    var name=normCell(row[map.name]);
+    if(!code || !name || name==="-")continue;
+    if(!/\d/.test(code))continue;
+    var mobile=map.mobile>=0?cleanMobile(row[map.mobile]):"";
+    var samity=map.samity>=0?normCell(row[map.samity]):"";
+
+    var prev=db.members[code]||{};
+    db.members[code]=Object.assign(prev,{
+      name:name,
+      mobile:mobile||prev.mobile||"",
+      samity:samity||prev.samity||""
+    });
+    added++;
+  }
+  return added;
+}
+
+$("uploadMembersBtn").addEventListener("click",function(){
+  $("memberExcelFile").click();
+});
+
+$("memberExcelFile").addEventListener("change",function(){
+  var file=this.files && this.files[0];
+  if(!file)return;
+  var fname=file.name.toLowerCase();
+  var inputRef=this;
+
+  function finishImport(count){
+    inputRef.value="";
+    if(!count){
+      showToast("No valid member rows found",true);
+      return;
+    }
+    persist();
+    updateMemberCount();
+    showToast("Imported "+count+" members");
+    if(getGasUrl() && db.settings.gasAuto!==false){
+      drivePost({action:"backup",db:db}).catch(function(){});
+    }
+  }
+
+  if(/\.(csv|tsv|txt)$/i.test(fname)){
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var rows=parseDelimitedText(ev.target.result);
+      finishImport(importMemberRows(rows));
+    };
+    reader.onerror=function(){inputRef.value="";showToast("File read failed",true);};
+    reader.readAsText(file);
+    return;
+  }
+
+  if(typeof XLSX==="undefined"){
+    inputRef.value="";
+    showToast("Excel library not loaded (check internet or use CSV)",true);
+    return;
+  }
+
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var data=new Uint8Array(ev.target.result);
+      var wb=XLSX.read(data,{type:"array"});
+      var totalAdded=0;
+      wb.SheetNames.forEach(function(shName){
+        var sh=wb.Sheets[shName];
+        var rows=XLSX.utils.sheet_to_json(sh,{header:1,raw:false,defval:""});
+        totalAdded+=importMemberRows(rows);
+      });
+      finishImport(totalAdded);
+    }catch(err){
+      inputRef.value="";
+      showToast("Excel parse failed: "+err.message,true);
+    }
+  };
+  reader.onerror=function(){inputRef.value="";showToast("File read failed",true);};
+  reader.readAsArrayBuffer(file);
+});
+
+$("clearMembersBtn").addEventListener("click",function(){
+  if(!confirm("Clear all saved members?"))return;
+  db.members={};
+  persist();
+  updateMemberCount();
+  showToast("Member list cleared");
+  if(getGasUrl() && db.settings.gasAuto!==false){
+    drivePost({action:"backup",db:db}).catch(function(){});
+  }
+});
+
+updateMemberCount();
 
 updateLiveTotal();
 render();
