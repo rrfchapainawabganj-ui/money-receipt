@@ -21,8 +21,14 @@
   --hover:#f8fafc;
   --active-item:#e6fffa;
   --danger:#dc2626;
-  --danger-soft:rgba(220,38,38,.08);
-  --shadow:0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+  --danger-soft:rgba(220,38,38,.1);
+  --warn:#d97706;
+  --warn-soft:rgba(217,119,6,.12);
+  --info:#2563eb;
+  --info-soft:rgba(37,99,235,.12);
+  --ok:#16a34a;
+  --ok-soft:rgba(22,163,74,.12);
+  --shadow:0 1px 3px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.04);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -34,14 +40,43 @@
     --bd-strong:#334155;
     --ac:#14b8a6;
     --ac-hover:#2dd4bf;
-    --ac-soft:rgba(20,184,166,.14);
+    --ac-soft:rgba(20,184,166,.15);
     --act:#042f2e;
     --hover:#1e293b;
     --active-item:#134e4a;
     --danger:#f87171;
-    --danger-soft:rgba(248,113,113,.12);
-    --shadow:0 2px 8px rgba(0,0,0,.35);
+    --danger-soft:rgba(248,113,113,.14);
+    --warn:#fbbf24;
+    --warn-soft:rgba(251,191,36,.15);
+    --info:#60a5fa;
+    --info-soft:rgba(96,165,250,.15);
+    --ok:#4ade80;
+    --ok-soft:rgba(74,222,128,.15);
+    --shadow:0 2px 10px rgba(0,0,0,.35);
   }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;
+  --card:#111827;
+  --tx:#f1f5f9;
+  --mu:#94a3b8;
+  --bd:#1f2937;
+  --bd-strong:#334155;
+  --ac:#14b8a6;
+  --ac-hover:#2dd4bf;
+  --ac-soft:rgba(20,184,166,.15);
+  --act:#042f2e;
+  --hover:#1e293b;
+  --active-item:#134e4a;
+  --danger:#f87171;
+  --danger-soft:rgba(248,113,113,.14);
+  --warn:#fbbf24;
+  --warn-soft:rgba(251,191,36,.15);
+  --info:#60a5fa;
+  --info-soft:rgba(96,165,250,.15);
+  --ok:#4ade80;
+  --ok-soft:rgba(74,222,128,.15);
+  --shadow:0 2px 10px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
 body{
@@ -49,10 +84,10 @@ body{
   background:var(--bg);
   color:var(--tx);
   font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-  line-height:1.5;
+  line-height:1.45;
   -webkit-font-smoothing:antialiased;
 }
-main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 42px}
 
 /* Top Bar */
 .topbar{
@@ -61,77 +96,171 @@ main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
   align-items:center;
   gap:12px;
   flex-wrap:wrap;
-  margin-bottom:18px;
+  margin-bottom:14px;
 }
 .brand{display:flex;align-items:center;gap:11px}
 .brand-logo{
-  width:36px;height:36px;border-radius:10px;
+  width:38px;height:38px;border-radius:11px;
   display:flex;align-items:center;justify-content:center;
   background:var(--ac);color:#fff;flex-shrink:0;
-  overflow:hidden;box-shadow:0 2px 8px var(--ac-soft);
+  box-shadow:0 3px 10px var(--ac-soft);
 }
 .brand-logo svg{width:22px;height:22px;display:block}
-h1{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;margin:0}
+h1{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;margin:0}
 .top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.branch-pill{
-  font-size:.78rem;
-  font-weight:600;
-  color:var(--ac);
-  background:var(--ac-soft);
-  padding:5px 11px;
-  border-radius:999px;
-  max-width:300px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.76rem;font-weight:600;
+  padding:5px 11px;border-radius:999px;
+  max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+.branch-pill{color:var(--ac);background:var(--ac-soft)}
+.sync-pill{color:var(--mu);background:var(--card);border:1px solid var(--bd)}
+.sync-pill.live{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* Date Sheet Switcher Bar */
+.datebar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:10px 14px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.date-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.date-controls input[type="date"]{
+  width:auto;
+  padding:6px 10px;
+  font-size:.84rem;
+  font-weight:600;
+  border-radius:8px;
+}
+.date-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.date-tab{
+  padding:4px 10px;
+  font-size:.76rem;
+  font-weight:600;
+  border-radius:999px;
+  border:1px solid var(--bd);
+  background:var(--bg);
+  color:var(--mu);
+  cursor:pointer;
+}
+.date-tab:hover{border-color:var(--ac);color:var(--tx)}
+.date-tab.active{background:var(--ac);color:var(--act);border-color:var(--ac)}
+
+/* Dashboard */
+.dash-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-bottom:14px;
+}
+@media (max-width:860px){.dash-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.dash-grid{grid-template-columns:1fr}}
+.kpi{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:13px;
+  padding:14px 16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.kpi.clickable{cursor:pointer;transition:border-color .15s, transform .12s}
+.kpi.clickable:hover{border-color:var(--ac);transform:translateY(-1px)}
+.kpi-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.kpi-val{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--tx)}
+.kpi-val.accent{color:var(--ac)}
+.kpi-val.warn{color:var(--warn)}
+.kpi-sub{font-size:.75rem;color:var(--mu)}
+
+.comp-bar{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:14px;
+}
+@media (max-width:760px){.comp-bar{grid-template-columns:repeat(2,1fr)}}
+.comp-item{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:11px;
+  padding:10px 13px;
+  box-shadow:var(--shadow);
+}
+.comp-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px}
+.comp-name{font-size:.76rem;font-weight:700;color:var(--mu)}
+.comp-amt{font-size:.96rem;font-weight:800;font-variant-numeric:tabular-nums}
+.progress{height:5px;border-radius:99px;background:var(--bg);overflow:hidden}
+.progress>i{display:block;height:100%;border-radius:99px;background:var(--ac);width:0%;transition:width .25s}
+.comp-item.c2 .progress>i{background:#0284c7}
+.comp-item.c3 .progress>i{background:#7c3aed}
+.comp-item.c4 .progress>i{background:#d97706}
+
+/* Workspace: Entry Form + Cash Denomination side by side */
+.workspace{
+  display:grid;
+  grid-template-columns:1.55fr 1fr;
+  gap:14px;
+  margin-bottom:16px;
+  align-items:start;
+}
+@media (max-width:920px){.workspace{grid-template-columns:1fr}}
 
 /* Cards */
 .card{
   background:var(--card);
   border:1px solid var(--bd);
   border-radius:14px;
-  padding:18px;
-  margin-bottom:16px;
+  padding:17px;
   box-shadow:var(--shadow);
 }
+.card.mb{margin-bottom:16px}
 .card-head{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
   flex-wrap:wrap;
-  margin-bottom:14px;
+  margin-bottom:13px;
 }
 .card-title{font-size:.95rem;font-weight:700;margin:0;color:var(--tx)}
 
 /* Form Grid */
-.grid{display:grid;gap:12px;margin-bottom:12px}
-.grid-2{grid-template-columns:2fr 1fr}
-.grid-2-eq{grid-template-columns:1fr 1.6fr}
+.grid{display:grid;gap:11px;margin-bottom:11px}
+.grid-2{grid-template-columns:1.7fr 1fr}
+.grid-2-eq{grid-template-columns:1fr 1.5fr}
 .grid-4{grid-template-columns:repeat(4,1fr)}
-@media (max-width:680px){
+@media (max-width:640px){
   .grid-2,.grid-2-eq{grid-template-columns:1fr}
   .grid-4{grid-template-columns:repeat(2,1fr)}
 }
 .field{position:relative}
 label{
   display:block;
-  font-size:.75rem;
+  font-size:.74rem;
   font-weight:600;
   color:var(--mu);
-  margin-bottom:5px;
+  margin-bottom:4px;
   letter-spacing:.01em;
 }
 input{
   width:100%;
-  padding:9px 11px;
+  padding:8px 10px;
   border:1px solid var(--bd-strong);
   border-radius:9px;
   background:var(--bg);
   color:var(--tx);
   font:inherit;
-  font-size:.9rem;
+  font-size:.88rem;
   transition:border-color .15s, box-shadow .15s;
 }
 input:focus{
@@ -140,15 +269,31 @@ input:focus{
   box-shadow:0 0 0 3px var(--ac-soft);
 }
 
+/* Edit Mode Banner */
+.edit-banner{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:7px 11px;
+  margin-bottom:11px;
+  border-radius:9px;
+  background:var(--warn-soft);
+  color:var(--warn);
+  font-size:.8rem;
+  font-weight:700;
+}
+.edit-banner.open{display:flex}
+
 /* Action Bar with Live Total */
 .form-footer{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:12px;
+  gap:10px;
   flex-wrap:wrap;
-  margin-top:16px;
-  padding-top:14px;
+  margin-top:14px;
+  padding-top:13px;
   border-top:1px solid var(--bd);
 }
 .total-box{
@@ -159,22 +304,22 @@ input:focus{
   padding:7px 14px;
   border-radius:10px;
 }
-.total-label{font-size:.76rem;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
-.total-val{font-size:1.15rem;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
-.btn-group{display:flex;gap:8px;align-items:center}
+.total-label{font-size:.74rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.total-val{font-size:1.18rem;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
+.btn-group{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 
 button{
   display:inline-flex;
   align-items:center;
   justify-content:center;
   gap:6px;
-  padding:9px 16px;
+  padding:8px 15px;
   border:0;
   border-radius:9px;
   background:var(--ac);
   color:var(--act);
   font:inherit;
-  font-size:.86rem;
+  font-size:.84rem;
   font-weight:600;
   cursor:pointer;
   transition:background .15s, opacity .15s, border-color .15s;
@@ -184,21 +329,87 @@ button.ghost{
   background:transparent;
   color:var(--tx);
   border:1px solid var(--bd-strong);
-  padding:7px 12px;
-  font-size:.82rem;
+  padding:6px 11px;
+  font-size:.8rem;
 }
 button.ghost:hover{background:var(--hover)}
 button.sm{
   background:transparent;
   color:var(--ac);
   border:1px solid var(--ac);
-  padding:5px 10px;
-  font-size:.78rem;
+  padding:4px 9px;
+  font-size:.76rem;
   border-radius:7px;
 }
 button.sm:hover{background:var(--ac-soft)}
 button.sm.danger{color:var(--danger);border-color:var(--danger)}
 button.sm.danger:hover{background:var(--danger-soft)}
+button.sm.warn{color:var(--warn);border-color:var(--warn)}
+button.sm.warn:hover{background:var(--warn-soft)}
+
+/* Cash Denomination Panel */
+.denom-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.denom-table th{
+  padding:4px 5px 6px;
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--mu);
+  border-bottom:1px solid var(--bd);
+  text-align:left;
+}
+.denom-table td{padding:3px 4px;border-bottom:1px solid var(--bd)}
+.denom-table tr:last-child td{border-bottom:0}
+.denom-note{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-weight:700;
+  color:var(--tx);
+  white-space:nowrap;
+}
+.denom-qty{
+  width:72px;
+  padding:4px 7px;
+  text-align:center;
+  font-size:.84rem;
+  border-radius:7px;
+}
+.denom-sub{
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+  color:var(--mu);
+}
+.denom-sub.nz{color:var(--tx)}
+.denom-summary{
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--bg);
+  border:1px solid var(--bd);
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font-size:.82rem;
+}
+.denom-row{display:flex;justify-content:space-between;align-items:center}
+.denom-diff{
+  margin-top:4px;
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:700;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.denom-diff.ok{background:var(--ok-soft);color:var(--ok)}
+.denom-diff.bad{background:var(--danger-soft);color:var(--danger)}
+.denom-diff.neutral{background:var(--card);color:var(--mu);border:1px solid var(--bd)}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-5px)}
+  40%,80%{transform:translateX(5px)}
+}
+.shake{animation:shake .32s ease}
 
 /* Popup Autocomplete */
 .popup-list{
@@ -224,16 +435,16 @@ button.sm.danger:hover{background:var(--danger-soft)}
   padding:8px 11px;
   cursor:pointer;
   border-bottom:1px solid var(--bd);
-  font-size:.86rem;
+  font-size:.85rem;
 }
 .popup-item:last-child{border-bottom:0}
 .popup-item:hover{background:var(--hover)}
 .popup-item.active{background:var(--active-item)}
 .popup-name{font-weight:600;color:var(--tx)}
-.popup-meta{font-size:.74rem;color:var(--mu)}
+.popup-meta{font-size:.73rem;color:var(--mu)}
 .popup-code{
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:.78rem;
+  font-size:.76rem;
   font-weight:700;
   color:var(--ac);
   background:var(--ac-soft);
@@ -243,30 +454,48 @@ button.sm.danger:hover{background:var(--danger-soft)}
 }
 .popup-empty{padding:9px 11px;font-size:.8rem;color:var(--mu)}
 
+/* Status Marks on Voucher Rows */
+.mark{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:.7rem;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.mark-imported{background:var(--info-soft);color:var(--info)}
+.mark-changed{background:var(--warn-soft);color:var(--warn)}
+.mark-edited{background:var(--warn-soft);color:var(--warn)}
+.mark-new{background:var(--ok-soft);color:var(--ok)}
+
 /* Table */
 .tw{overflow-x:auto}
-table.l{width:100%;border-collapse:collapse;font-size:.84rem}
+table.l{width:100%;border-collapse:collapse;font-size:.83rem}
 .l th{
-  padding:9px 8px;
+  padding:9px 7px;
   border-bottom:1px solid var(--bd-strong);
   text-align:left;
   white-space:nowrap;
-  font-size:.74rem;
+  font-size:.71rem;
   text-transform:uppercase;
   letter-spacing:.03em;
   color:var(--mu);
   font-weight:700;
 }
 .l td{
-  padding:9px 8px;
+  padding:8px 7px;
   border-bottom:1px solid var(--bd);
   text-align:left;
   white-space:nowrap;
 }
 .l tbody tr:hover{background:var(--hover)}
+.l tbody tr.row-changed{background:rgba(217,119,6,.04)}
+.l tbody tr.row-imported{background:rgba(37,99,235,.03)}
 .n{text-align:right!important;font-variant-numeric:tabular-nums}
 .sum-chip{
-  font-size:.8rem;
+  font-size:.78rem;
   font-weight:700;
   color:var(--tx);
   background:var(--bg);
@@ -275,7 +504,7 @@ table.l{width:100%;border-collapse:collapse;font-size:.84rem}
   border-radius:8px;
 }
 
-/* Settings Modal */
+/* Modals */
 .modal-backdrop{
   display:none;
   position:fixed;
@@ -292,10 +521,11 @@ table.l{width:100%;border-collapse:collapse;font-size:.84rem}
   background:var(--card);
   border:1px solid var(--bd);
   border-radius:14px;
-  width:min(480px,100%);
+  width:min(520px,100%);
   box-shadow:0 20px 40px rgba(0,0,0,.25);
   overflow:hidden;
 }
+.modal-box.wide{width:min(680px,100%)}
 .modal-head{
   display:flex;
   justify-content:space-between;
@@ -311,7 +541,7 @@ table.l{width:100%;border-collapse:collapse;font-size:.84rem}
 .field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
 .field-head label{margin-bottom:0}
 .count-tag{font-size:.72rem;font-weight:700;color:var(--ac);background:var(--ac-soft);padding:2px 8px;border-radius:999px}
-.chk-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--tx);cursor:pointer;user-select:none}
+.chk-row{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--tx);cursor:pointer;user-select:none}
 .chk-row input[type="checkbox"]{width:auto;margin:0;accent-color:var(--ac);cursor:pointer}
 .drive-actions{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -408,62 +638,161 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
     <h1>Money Receipt</h1>
   </div>
   <div class="top-right">
-    <span class="branch-pill" id="branchBadge">Branch</span>
+    <span class="pill sync-pill" id="omniStatusPill"><span class="sync-dot"></span><span id="omniStatusText">Local Mode</span></span>
+    <span class="pill branch-pill" id="branchBadge">Branch</span>
+    <button type="button" class="ghost" id="themeToggleBtn" title="Toggle Theme">&#9680;</button>
     <button type="button" class="ghost" id="openSettingsBtn">&#9881; Settings</button>
   </div>
 </header>
 
-<section class="card">
-  <div class="card-head">
-    <h2 class="card-title">New Entry</h2>
+<!-- Date Sheet Switcher -->
+<div class="datebar">
+  <div class="date-controls">
+    <button type="button" class="ghost" id="prevDayBtn" title="Previous Day">&lsaquo;</button>
+    <input type="date" id="activeDate">
+    <button type="button" class="ghost" id="nextDayBtn" title="Next Day">&rsaquo;</button>
+    <button type="button" class="sm" id="todayBtn">Today</button>
   </div>
-  <div class="grid grid-2">
-    <div class="field">
-      <label for="name">Member Name</label>
-      <input id="name" autocomplete="off" placeholder="Type 3+ letters">
-      <div class="popup-list" id="namePopup"></div>
-    </div>
-    <div class="field">
-      <label for="code">Member Code</label>
-      <input id="code" inputmode="numeric" autocomplete="off" placeholder="Code">
-      <div class="popup-list" id="codePopup"></div>
-    </div>
-  </div>
-  <div class="grid grid-2-eq">
-    <div class="field">
-      <label for="mobile">Mobile</label>
-      <input id="mobile" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX">
-    </div>
-    <div class="field">
-      <label for="samity">Samity</label>
-      <input id="samity" autocomplete="off" placeholder="Samity name">
-    </div>
-  </div>
-  <div class="grid grid-4">
-    <div class="field"><label for="gs">G.S</label><input id="gs" type="number" min="0" placeholder="0"></div>
-    <div class="field"><label for="ws">W.S</label><input id="ws" type="number" min="0" placeholder="0"></div>
-    <div class="field"><label for="lt">LTDS</label><input id="lt" type="number" min="0" placeholder="0"></div>
-    <div class="field"><label for="in">Installment</label><input id="in" type="number" min="0" placeholder="0"></div>
-  </div>
+  <div class="date-tabs" id="dateTabs"></div>
+</div>
 
-  <div class="form-footer">
-    <div class="total-box">
-      <span class="total-label">Total</span>
-      <span class="total-val" id="liveTotal">0</span>
-    </div>
-    <div class="btn-group">
-      <button type="button" class="ghost" id="clearFormBtn">Clear</button>
-      <button type="button" id="save">Save</button>
-    </div>
+<!-- Executive Daily Dashboard -->
+<section class="dash-grid">
+  <div class="kpi">
+    <span class="kpi-label">Daily Collection</span>
+    <span class="kpi-val accent" id="kpiGrandTotal">0</span>
+    <span class="kpi-sub" id="kpiVoucherCount">0 receipts</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Total Savings</span>
+    <span class="kpi-val" id="kpiSavingsTotal">0</span>
+    <span class="kpi-sub">Savings + Willing + Term Dep.</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Loan Collection</span>
+    <span class="kpi-val" id="kpiLoanTotal">0</span>
+    <span class="kpi-sub" id="kpiLoanShare">0% of daily total</span>
+  </div>
+  <div class="kpi clickable" id="remainingCard" title="Click to view remaining members">
+    <span class="kpi-label">Members Remaining</span>
+    <span class="kpi-val warn" id="kpiRemaining">0</span>
+    <span class="kpi-sub" id="kpiMemberStats">Collected: 0 / 0</span>
   </div>
 </section>
 
-<section class="card">
+<section class="comp-bar">
+  <div class="comp-item c1">
+    <div class="comp-top"><span class="comp-name">Savings</span><span class="comp-amt" id="compSavings">0</span></div>
+    <div class="progress"><i id="barSavings"></i></div>
+  </div>
+  <div class="comp-item c2">
+    <div class="comp-top"><span class="comp-name">Willing Savings</span><span class="comp-amt" id="compWilling">0</span></div>
+    <div class="progress"><i id="barWilling"></i></div>
+  </div>
+  <div class="comp-item c3">
+    <div class="comp-top"><span class="comp-name">Term Deposit</span><span class="comp-amt" id="compTerm">0</span></div>
+    <div class="progress"><i id="barTerm"></i></div>
+  </div>
+  <div class="comp-item c4">
+    <div class="comp-top"><span class="comp-name">Loan</span><span class="comp-amt" id="compLoan">0</span></div>
+    <div class="progress"><i id="barLoan"></i></div>
+  </div>
+</section>
+
+<!-- Entry Form + Cash Denomination -->
+<div class="workspace">
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title" id="entryCardTitle">New Entry</h2>
+      <span class="sum-chip" id="activeDateChip"></span>
+    </div>
+
+    <div class="edit-banner" id="editBanner">
+      <span id="editBannerText">Editing Voucher</span>
+      <button type="button" class="sm warn" id="cancelEditBtn">Cancel Edit</button>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="name">Member Name</label>
+        <input id="name" autocomplete="off" placeholder="Type 3+ letters">
+        <div class="popup-list" id="namePopup"></div>
+      </div>
+      <div class="field">
+        <label for="code">Member Code</label>
+        <input id="code" inputmode="numeric" autocomplete="off" placeholder="Code">
+        <div class="popup-list" id="codePopup"></div>
+      </div>
+    </div>
+    <div class="grid grid-2-eq">
+      <div class="field">
+        <label for="mobile">Mobile</label>
+        <input id="mobile" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX">
+      </div>
+      <div class="field">
+        <label for="samity">Samity</label>
+        <input id="samity" autocomplete="off" placeholder="Samity name">
+      </div>
+    </div>
+    <div class="grid grid-4">
+      <div class="field"><label for="gs">Savings</label><input id="gs" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label for="ws">Willing Savings</label><input id="ws" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label for="lt">Term Deposit</label><input id="lt" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label for="in">Loan</label><input id="in" type="number" min="0" placeholder="0"></div>
+    </div>
+
+    <div class="form-footer">
+      <div class="total-box">
+        <span class="total-label">Total</span>
+        <span class="total-val" id="liveTotal">0</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="ghost" id="clearFormBtn">Clear</button>
+        <button type="button" id="save">Save</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cash Denomination Panel -->
+  <aside class="card" id="denomCard">
+    <div class="card-head">
+      <h2 class="card-title">Cash Denomination</h2>
+      <div class="btn-group">
+        <label class="chk-row" title="Block Save if Cash Total does not match Entry Total">
+          <input type="checkbox" id="requireCashMatch" checked>
+          <span>Match Cash</span>
+        </label>
+        <button type="button" class="ghost" id="clearDenomBtn" style="padding:4px 8px;font-size:.74rem">Reset</button>
+      </div>
+    </div>
+
+    <table class="denom-table">
+      <thead>
+        <tr><th>Note (৳)</th><th style="text-align:center">Count</th><th style="text-align:right">Amount</th></tr>
+      </thead>
+      <tbody id="denomRows"></tbody>
+    </table>
+
+    <div class="denom-summary">
+      <div class="denom-row"><span>Cash Total</span><strong id="cashTotalVal">0</strong></div>
+      <div class="denom-row"><span>Entry Total</span><strong id="entryTotalRef">0</strong></div>
+      <div class="denom-diff neutral" id="denomDiffBox">
+        <span id="denomDiffLabel">Difference</span>
+        <span id="denomDiffVal">0</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Daily Vouchers Table -->
+<section class="card mb">
   <div class="card-head">
-    <h2 class="card-title">Vouchers</h2>
+    <h2 class="card-title" id="vouchersHeading">Vouchers</h2>
     <div class="btn-group">
-      <span class="sum-chip" id="listSummary">Total: 0</span>
+      <input type="file" id="voucherImportFile" accept=".xls,.xlsx,.csv,.tsv" style="display:none">
+      <button type="button" class="sm" id="importSheetBtn">Import Sheet</button>
       <button type="button" class="sm" id="exp">Export CSV</button>
+      <span class="sum-chip" id="listSummary">Total: 0</span>
     </div>
   </div>
   <div class="tw">
@@ -476,11 +805,12 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
           <th>Name</th>
           <th>Mobile</th>
           <th>Samity</th>
-          <th class="n">G.S</th>
-          <th class="n">W.S</th>
-          <th class="n">LTDS</th>
-          <th class="n">Inst.</th>
+          <th class="n">Savings</th>
+          <th class="n">Willing</th>
+          <th class="n">Term Dep.</th>
+          <th class="n">Loan</th>
           <th class="n">Total</th>
+          <th>Mark</th>
           <th></th>
         </tr>
       </thead>
@@ -522,7 +852,7 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
       </div>
       <label class="chk-row">
         <input type="checkbox" id="gasAuto">
-        <span>Auto-save to Google Drive on Save / Delete</span>
+        <span>Auto-save to Google Drive on Save / Edit / Delete</span>
       </label>
       <div class="drive-actions">
         <button type="button" class="sm" id="testDriveBtn">Test</button>
@@ -537,9 +867,30 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
         </div>
         <div class="drive-actions">
           <input type="file" id="memberExcelFile" accept=".xls,.xlsx,.csv,.tsv" style="display:none">
-          <button type="button" class="sm" id="uploadMembersBtn">Upload Excel / CSV</button>
+          <button type="button" class="sm" id="uploadMembersBtn">Upload Member List</button>
           <button type="button" class="sm danger" id="clearMembersBtn">Clear Members</button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Remaining Members Modal -->
+<div class="modal-backdrop" id="remainingModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <strong id="remainingModalTitle">Remaining Members</strong>
+      <button type="button" class="ghost" id="closeRemainingBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <input id="remainingSearch" placeholder="Search remaining member by name, code or samity...">
+      <div class="tw" style="max-height:55vh;overflow-y:auto">
+        <table class="l">
+          <thead>
+            <tr><th>Code</th><th>Name</th><th>Mobile</th><th>Samity</th><th></th></tr>
+          </thead>
+          <tbody id="remainingRows"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -551,11 +902,28 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
 (function(){
 var KEY="money_receipt_v2";
 var DEFAULT_OMNI="http://202.84.37.187:2121";
-var db={settings:{org:"Rural Reconstruction Foundation",branch:"",omniUrl:DEFAULT_OMNI,gasUrl:"",gasAuto:true},vouchers:[],members:{},groups:{},branchMap:{}};
+var NOTES=[1000,500,200,100,50,20,10,5,2,1];
+
+var db={
+  settings:{
+    org:"Rural Reconstruction Foundation",
+    branch:"",
+    omniUrl:DEFAULT_OMNI,
+    gasUrl:"",
+    gasAuto:true,
+    requireCashMatch:true,
+    theme:""
+  },
+  vouchers:[],
+  members:{},
+  groups:{},
+  branchMap:{}
+};
 try{var s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s));}catch(e){}
 if(!db.settings)db.settings={};
 if(!db.settings.org)db.settings.org="Rural Reconstruction Foundation";
 if(!db.settings.omniUrl)db.settings.omniUrl=DEFAULT_OMNI;
+if(!db.vouchers)db.vouchers=[];
 if(!db.members)db.members={};
 if(!db.groups)db.groups={};
 if(!db.branchMap)db.branchMap={};
@@ -573,6 +941,32 @@ function fmtVoucherDate(d){
   return p.length===3?(p[2]+"-"+(MONTHS[parseInt(p[1],10)-1]||p[1])+"-"+p[0]):d;
 }
 function fmtShort(d){var p=String(d||"").split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):d;}
+function shiftDate(iso,deltaDays){
+  var p=iso.split("-").map(Number);
+  var dt=new Date(p[0],p[1]-1,p[2]+deltaDays);
+  return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+}
+
+/* Active Date State (opens fresh daily sheet automatically on new date) */
+var activeDate=today();
+var editingIdx=-1;
+
+/* Theme Toggle */
+function applyTheme(){
+  if(db.settings.theme==="dark" || db.settings.theme==="light"){
+    document.documentElement.setAttribute("data-theme",db.settings.theme);
+  }else{
+    document.documentElement.removeAttribute("data-theme");
+  }
+}
+applyTheme();
+$("themeToggleBtn").addEventListener("click",function(){
+  var isDark=document.documentElement.getAttribute("data-theme")==="dark" ||
+    (!document.documentElement.getAttribute("data-theme") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  db.settings.theme=isDark?"light":"dark";
+  applyTheme();
+  persist();
+});
 
 var toastTimer=null;
 function showToast(msg,isErr){
@@ -581,7 +975,7 @@ function showToast(msg,isErr){
   el.textContent=msg;
   el.className="toast show"+(isErr?" err":"");
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){el.className="toast";},2400);
+  toastTimer=setTimeout(function(){el.className="toast";},2600);
 }
 
 function updateBranchBadge(){
@@ -589,14 +983,135 @@ function updateBranchBadge(){
   $("branchBadge").textContent=b||"Branch not synced";
 }
 
-/* Live Total Calculation */
+function setOmniStatus(isLive,label){
+  var pill=$("omniStatusPill");
+  var txt=$("omniStatusText");
+  if(!pill||!txt)return;
+  pill.classList.toggle("live",!!isLive);
+  txt.textContent=label||(isLive?"Omni Live":"Local Mode");
+}
+
+/* Date Controls */
+function setActiveDate(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))d=today();
+  activeDate=d;
+  $("activeDate").value=activeDate;
+  $("activeDateChip").textContent=fmtVoucherDate(activeDate);
+  $("vouchersHeading").textContent="Vouchers ("+fmtVoucherDate(activeDate)+")";
+  cancelEdit();
+  renderDateTabs();
+  render();
+}
+
+function renderDateTabs(){
+  var set=new Set([today(),activeDate]);
+  db.vouchers.forEach(function(v){if(v.date)set.add(v.date);});
+  var dates=Array.from(set).sort().reverse().slice(0,7);
+  $("dateTabs").innerHTML=dates.map(function(d){
+    var count=db.vouchers.filter(function(v){return v.date===d;}).length;
+    var lbl=(d===today()?"Today":fmtShort(d))+(count?" ("+count+")":"");
+    return '<button type="button" class="date-tab'+(d===activeDate?' active':'')+'" data-date="'+d+'">'+esc(lbl)+'</button>';
+  }).join("");
+}
+
+$("dateTabs").addEventListener("click",function(e){
+  var d=e.target.getAttribute("data-date");
+  if(d)setActiveDate(d);
+});
+$("activeDate").addEventListener("change",function(){if(this.value)setActiveDate(this.value);});
+$("prevDayBtn").addEventListener("click",function(){setActiveDate(shiftDate(activeDate,-1));});
+$("nextDayBtn").addEventListener("click",function(){setActiveDate(shiftDate(activeDate,1));});
+$("todayBtn").addEventListener("click",function(){setActiveDate(today());});
+
+/* Cash Denomination Setup */
+function buildDenomTable(){
+  $("denomRows").innerHTML=NOTES.map(function(note){
+    return '<tr>'
+      +'<td class="denom-note">৳ '+note+'</td>'
+      +'<td style="text-align:center"><input type="number" min="0" step="1" class="denom-qty" data-note="'+note+'" placeholder="0"></td>'
+      +'<td class="denom-sub" id="dsub_'+note+'">0</td>'
+      +'</tr>';
+  }).join("");
+}
+buildDenomTable();
+
+function getDenomCounts(){
+  var counts={};
+  document.querySelectorAll(".denom-qty").forEach(function(inp){
+    var n=Number(inp.getAttribute("data-note"));
+    var q=Math.max(0,parseInt(inp.value,10)||0);
+    if(q>0)counts[n]=q;
+  });
+  return counts;
+}
+
+function setDenomCounts(counts){
+  counts=counts||{};
+  document.querySelectorAll(".denom-qty").forEach(function(inp){
+    var n=inp.getAttribute("data-note");
+    inp.value=counts[n]?counts[n]:"";
+  });
+  updateLiveTotal();
+}
+
+function clearDenom(){
+  document.querySelectorAll(".denom-qty").forEach(function(inp){inp.value="";});
+  updateLiveTotal();
+}
+$("clearDenomBtn").addEventListener("click",clearDenom);
+
+function getCashTotal(){
+  var total=0;
+  document.querySelectorAll(".denom-qty").forEach(function(inp){
+    var n=Number(inp.getAttribute("data-note"));
+    var q=Math.max(0,parseInt(inp.value,10)||0);
+    var sub=n*q;
+    total+=sub;
+    var subEl=$("dsub_"+n);
+    if(subEl){
+      subEl.textContent=sub.toLocaleString("en-US");
+      subEl.classList.toggle("nz",sub>0);
+    }
+  });
+  return total;
+}
+
+/* Live Total & Cash Difference Calculation */
 function numVal(id){return Math.max(0,parseFloat($(id).value)||0);}
 function updateLiveTotal(){
-  var total=numVal("gs")+numVal("ws")+numVal("lt")+numVal("in");
-  $("liveTotal").textContent=total.toLocaleString("en-US");
+  var entryTotal=numVal("gs")+numVal("ws")+numVal("lt")+numVal("in");
+  var cashTotal=getCashTotal();
+  var diff=cashTotal-entryTotal;
+
+  $("liveTotal").textContent=entryTotal.toLocaleString("en-US");
+  $("cashTotalVal").textContent=cashTotal.toLocaleString("en-US");
+  $("entryTotalRef").textContent=entryTotal.toLocaleString("en-US");
+
+  var box=$("denomDiffBox"),lbl=$("denomDiffLabel"),val=$("denomDiffVal");
+  if(entryTotal===0 && cashTotal===0){
+    box.className="denom-diff neutral";
+    lbl.textContent="Difference";
+    val.textContent="0";
+  }else if(diff===0){
+    box.className="denom-diff ok";
+    lbl.textContent="Matched ✓";
+    val.textContent="0";
+  }else{
+    box.className="denom-diff bad";
+    lbl.textContent=diff>0?"Excess Cash":"Short Cash";
+    val.textContent=(diff>0?"+":"")+diff.toLocaleString("en-US");
+  }
 }
+
 ["gs","ws","lt","in"].forEach(function(id){
   $(id).addEventListener("input",updateLiveTotal);
+});
+$("denomRows").addEventListener("input",updateLiveTotal);
+
+$("requireCashMatch").checked=db.settings.requireCashMatch!==false;
+$("requireCashMatch").addEventListener("change",function(){
+  db.settings.requireCashMatch=this.checked;
+  persist();
 });
 
 /* Settings Modal */
@@ -617,6 +1132,15 @@ $("org").addEventListener("input",function(){db.settings.org=this.value.trim();p
 $("omniUrl").addEventListener("input",function(){db.settings.omniUrl=this.value.trim();persist();});
 $("gasUrl").addEventListener("input",function(){db.settings.gasUrl=this.value.trim();persist();});
 $("gasAuto").addEventListener("change",function(){db.settings.gasAuto=this.checked;persist();});
+$("branch").addEventListener("input",function(){
+  var val=this.value.trim();
+  db.settings.branch=val;
+  db.settings.branchFromOmni=true;
+  var m=val.match(/^(\d{4,8})\s*[-:]\s*(.+)$/);
+  if(m){db.settings.branchCode=m[1];db.branchMap[m[1]]=val;}
+  persist();
+  updateBranchBadge();
+});
 
 /* Google Drive (Apps Script) Auto-Save & Backup/Restore */
 function getGasUrl(){return (db.settings.gasUrl||"").trim();}
@@ -637,11 +1161,12 @@ function drivePost(payload){
   });
 }
 
-function driveGet(action){
+function driveGet(action,extra){
   var url=getGasUrl();
   if(!url)return Promise.reject(new Error("Apps Script URL not set"));
   var sep=url.indexOf("?")>=0?"&":"?";
-  return fetch(url+sep+"action="+encodeURIComponent(action)).then(function(r){
+  var qs="action="+encodeURIComponent(action)+(extra||"");
+  return fetch(url+sep+qs).then(function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);
     return r.json();
   }).then(function(res){
@@ -653,8 +1178,8 @@ function driveGet(action){
 $("testDriveBtn").addEventListener("click",function(){
   if(!getGasUrl()){showToast("Enter Apps Script URL first",true);return;}
   showToast("Testing Drive connection...");
-  driveGet("ping").then(function(res){
-    showToast("Connected: "+(res.sheetName||"Google Sheet")+" ("+(res.voucherCount||0)+" rows)");
+  driveGet("ping","&date="+encodeURIComponent(activeDate)).then(function(res){
+    showToast("Connected: "+(res.sheetName||"Google Sheet")+" ("+(res.dateSheet||activeDate)+": "+(res.voucherCount||0)+")");
   }).catch(function(err){
     showToast("Drive error: "+err.message,true);
   });
@@ -679,7 +1204,7 @@ $("restoreDriveBtn").addEventListener("click",function(){
     var keepGasUrl=getGasUrl();
     var keepGasAuto=$("gasAuto").checked;
     db=Object.assign({settings:{},vouchers:[],members:{},groups:{},branchMap:{}},res.data);
-    db.settings=Object.assign({org:"Rural Reconstruction Foundation",branch:"",omniUrl:DEFAULT_OMNI},db.settings||{});
+    db.settings=Object.assign({org:"Rural Reconstruction Foundation",branch:"",omniUrl:DEFAULT_OMNI,requireCashMatch:true},db.settings||{});
     if(!db.settings.gasUrl)db.settings.gasUrl=keepGasUrl;
     db.settings.gasAuto=keepGasAuto;
     persist();
@@ -688,22 +1213,15 @@ $("restoreDriveBtn").addEventListener("click",function(){
     $("omniUrl").value=db.settings.omniUrl||DEFAULT_OMNI;
     $("gasUrl").value=db.settings.gasUrl||"";
     $("gasAuto").checked=db.settings.gasAuto!==false;
+    $("requireCashMatch").checked=db.settings.requireCashMatch!==false;
     updateBranchBadge();
     updateMemberCount();
+    renderDateTabs();
     render();
     showToast("Restored ("+(db.vouchers.length)+" vouchers)");
   }).catch(function(err){
     showToast("Restore failed: "+err.message,true);
   });
-});
-$("branch").addEventListener("input",function(){
-  var val=this.value.trim();
-  db.settings.branch=val;
-  db.settings.branchFromOmni=true;
-  var m=val.match(/^(\d{4,8})\s*[-:]\s*(.+)$/);
-  if(m){db.settings.branchCode=m[1];db.branchMap[m[1]]=val;}
-  persist();
-  updateBranchBadge();
 });
 
 /* Number to Words */
@@ -738,14 +1256,17 @@ function numberToWords(num){
   return res+" Only";
 }
 
-/* Silent Sync Bridge */
+/* Silent Sync Bridge to Omni Extension */
 var bridgeReady=false;
 var pending={};
 var reqCounter=0;
 
 window.addEventListener("message",function(e){
   if(e.source!==window || !e.data)return;
-  if(e.data.type==="MR_OMNI_PONG"){bridgeReady=true;return;}
+  if(e.data.type==="MR_OMNI_PONG"){
+    bridgeReady=true;
+    return;
+  }
   if(e.data.type==="MR_OMNI_RESULT" || e.data.type==="MR_OMNI_GROUP_RESULT" || e.data.type==="MR_OMNI_BRANCH_RESULT"){
     var cb=pending[e.data.reqId];
     if(cb){delete pending[e.data.reqId];cb(e.data);}
@@ -758,8 +1279,8 @@ function sendBridge(type,payload,timeoutMs){
     if(!bridgeReady)window.postMessage({type:"MR_OMNI_PING"},"*");
     var reqId=++reqCounter;
     var timer=setTimeout(function(){
-      if(pending[reqId]){delete pending[reqId];reject(new Error("Omni sync unavailable"));}
-    },timeoutMs||4500);
+      if(pending[reqId]){delete pending[reqId];reject(new Error("Omni extension not active"));}
+    },timeoutMs||5000);
     pending[reqId]=function(res){clearTimeout(timer);resolve(res);};
     window.postMessage(Object.assign({
       type:type,reqId:reqId,omniUrl:db.settings.omniUrl||DEFAULT_OMNI
@@ -769,8 +1290,9 @@ function sendBridge(type,payload,timeoutMs){
 
 function syncBranchFromOmni(silent){
   if(!silent)$("branchBadge").textContent="Syncing...";
-  sendBridge("MR_OMNI_BRANCH",{},4000).then(function(res){
+  sendBridge("MR_OMNI_BRANCH",{},4500).then(function(res){
     if(res && res.ok && (res.fullBranch || res.branchCode)){
+      setOmniStatus(true,"Omni Live");
       var bCode=res.branchCode||"";
       var detected=(res.fullBranch||bCode).trim();
       if(bCode && res.branchName && !/^\d+$/.test(res.branchName)){
@@ -788,27 +1310,32 @@ function syncBranchFromOmni(silent){
         persist();
       }
       updateBranchBadge();
-      if(!silent)showToast("Branch synced");
+      if(!silent)showToast("Branch synced: "+$("branch").value);
     }else{
+      setOmniStatus(false,res && res.omniTabFound?"Omni Login Required":"Omni Tab Not Open");
       updateBranchBadge();
-      if(!silent)showToast("Omni login not detected",true);
+      if(!silent)showToast("Omni login not detected — open Omni tab",true);
     }
-  }).catch(function(){updateBranchBadge();});
+  }).catch(function(){
+    setOmniStatus(false,"Local Mode");
+    updateBranchBadge();
+  });
 }
 
 $("syncBranchBtn").addEventListener("click",function(){syncBranchFromOmni(false);});
-setTimeout(function(){syncBranchFromOmni(true);},350);
+setTimeout(function(){syncBranchFromOmni(true);},400);
 
 function searchOmni(query,mode){
-  return sendBridge("MR_OMNI_SEARCH",{query:query,mode:mode},4500).then(function(res){
+  return sendBridge("MR_OMNI_SEARCH",{query:query,mode:mode},5000).then(function(res){
     if(res && res.ok){
+      setOmniStatus(true,"Omni Live");
       if(res.branchCode){
         var cur=($("branch").value||"").trim();
         if(!cur || cur.indexOf(res.branchCode)!==0)syncBranchFromOmni(true);
       }
       return res.items||[];
     }
-    throw new Error((res && res.error)||"Search failed");
+    throw new Error((res && res.error)||"Omni search failed");
   });
 }
 
@@ -816,7 +1343,7 @@ function lookupSamityByGroup(groupNo){
   var g=String(groupNo||"").trim();
   if(!g)return Promise.resolve("");
   if(db.groups[g] && db.groups[g].samityName)return Promise.resolve(db.groups[g].samityName);
-  return sendBridge("MR_OMNI_GROUP",{groupNo:g},4000).then(function(res){
+  return sendBridge("MR_OMNI_GROUP",{groupNo:g},4500).then(function(res){
     if(res && res.ok && res.info && res.info.samityName){
       db.groups[g]=res.info;persist();return res.info.samityName;
     }
@@ -838,7 +1365,7 @@ function getLocalMembers(){
   return out;
 }
 
-/* Smart Relevance Ranking: exact word > word prefix > multi-word prefix > substring */
+/* Smart Relevance Ranking */
 function scoreMatch(item,rawQuery,mode){
   var q=rawQuery.trim().toLowerCase();
   var name=String(item.name||"").toLowerCase();
@@ -951,6 +1478,7 @@ function attachLookup(inputEl,popupEl,mode){
             name:item.name,addr:item.addr||"",mobile:item.mobile||"",group:item.group||"",samity:item.samity||""
           });
           persist();
+          updateMemberCount();
           applyMember(item);
           closePopup();
         }
@@ -962,7 +1490,6 @@ function attachLookup(inputEl,popupEl,mode){
     clearTimeout(debounceTimer);
     var raw=inputEl.value.trim();
 
-    // Do NOT open on empty click or fewer than 3 characters
     if(raw.length<3){
       closePopup();
       return;
@@ -974,7 +1501,7 @@ function attachLookup(inputEl,popupEl,mode){
       mode
     ).slice(0,15);
 
-    drawList(locals,"Searching...");
+    drawList(locals,"Searching Omni...");
     var currentSeq=++seq;
 
     debounceTimer=setTimeout(function(){
@@ -998,7 +1525,7 @@ function attachLookup(inputEl,popupEl,mode){
           });
         });
         locals.forEach(function(l){if(!seen.has(l.code)){seen.add(l.code);merged.push(l);}});
-        if(remote.length)persist();
+        if(remote.length){persist();updateMemberCount();}
         var ranked=rankResults(merged,raw,mode).slice(0,15);
         drawList(ranked,ranked.length?"":"No match found");
       }).catch(function(err){
@@ -1022,8 +1549,6 @@ function attachLookup(inputEl,popupEl,mode){
     runSearch();
   });
 
-  // Do not re-open popup on Tab/focus; only open when user types or presses ArrowDown
-
   inputEl.addEventListener("keydown",function(e){
     if(e.key==="Tab"){
       clearTimeout(debounceTimer);
@@ -1046,7 +1571,7 @@ function attachLookup(inputEl,popupEl,mode){
         db.members[picked.code]=Object.assign(db.members[picked.code]||{},{
           name:picked.name,addr:picked.addr||"",mobile:picked.mobile||"",group:picked.group||"",samity:picked.samity||""
         });
-        persist();applyMember(picked);closePopup();
+        persist();updateMemberCount();applyMember(picked);closePopup();
       }
       return;
     }else if(e.key==="Escape"){closePopup();return;}
@@ -1064,40 +1589,139 @@ attachLookup($("name"),$("namePopup"),"name");
 
 function clearForm(){
   ["code","name","mobile","samity","gs","ws","lt","in"].forEach(function(i){$(i).value="";});
+  clearDenom();
   updateLiveTotal();
 }
-$("clearFormBtn").addEventListener("click",clearForm);
 
-/* Save ONLY (no auto-print; user clicks PDF button in table when ready) */
+function cancelEdit(){
+  editingIdx=-1;
+  $("editBanner").classList.remove("open");
+  $("entryCardTitle").textContent="New Entry";
+  $("save").textContent="Save";
+}
+
+$("clearFormBtn").addEventListener("click",function(){
+  cancelEdit();
+  clearForm();
+});
+$("cancelEditBtn").addEventListener("click",function(){
+  cancelEdit();
+  clearForm();
+});
+
+function startEditVoucher(idx){
+  var v=db.vouchers[idx];
+  if(!v)return;
+  editingIdx=idx;
+  $("code").value=v.code||"";
+  $("name").value=v.name||"";
+  $("mobile").value=v.mobile||"";
+  $("samity").value=v.samity||"";
+  $("gs").value=v.gs||"";
+  $("ws").value=v.ws||"";
+  $("lt").value=v.lt||"";
+  $("in").value=v["in"]||"";
+  setDenomCounts(v.denom||{});
+  $("editBannerText").textContent="Editing Serial #"+v.serial+" — "+v.name;
+  $("editBanner").classList.add("open");
+  $("entryCardTitle").textContent="Edit Entry";
+  $("save").textContent="Update";
+  updateLiveTotal();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Save / Update with Cash Denomination Verification */
 $("save").addEventListener("click",function(){
   var code=$("code").value.trim(),name=$("name").value.trim();
   var mobile=$("mobile").value.trim(),samity=$("samity").value.trim();
-  if(!code||!name){showToast("Enter Code and Name",true);return;}
+  if(!code||!name){showToast("Enter Member Name and Code",true);return;}
+
   var a={gs:numVal("gs"),ws:numVal("ws"),lt:numVal("lt"),"in":numVal("in")};
-  db.members[code]=Object.assign(db.members[code]||{},{name:name,mobile:mobile,samity:samity,gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"]});
-  var d=today();
-  var n=db.vouchers.filter(function(v){return v.date===d}).length+1;
+  var entryTotal=a.gs+a.ws+a.lt+a["in"];
+  var cashTotal=getCashTotal();
+  var mustMatch=$("requireCashMatch").checked || cashTotal>0;
+
+  if(mustMatch && entryTotal>0 && cashTotal!==entryTotal){
+    var diff=cashTotal-entryTotal;
+    var diffBox=$("denomDiffBox");
+    diffBox.classList.remove("shake");
+    void diffBox.offsetWidth;
+    diffBox.classList.add("shake");
+    showToast("Cash mismatch! Difference: "+(diff>0?"+":"")+diff.toLocaleString("en-US"),true);
+    return;
+  }
+
+  db.members[code]=Object.assign(db.members[code]||{},{
+    name:name,mobile:mobile,samity:samity,gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"]
+  });
+
+  var denom=getDenomCounts();
+
+  if(editingIdx>=0 && db.vouchers[editingIdx]){
+    var old=db.vouchers[editingIdx];
+    var newStatus=(old.status==="imported" || old.status==="changed")?"changed":"edited";
+    db.vouchers[editingIdx]=Object.assign({},old,{
+      code:code,name:name,mobile:mobile,samity:samity,
+      gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"],
+      denom:denom,
+      status:newStatus,
+      updatedAt:new Date().toISOString()
+    });
+    var updatedDate=old.date||activeDate;
+    persist();
+    updateMemberCount();
+    cancelEdit();
+    clearForm();
+    renderDateTabs();
+    render();
+    if(getGasUrl() && db.settings.gasAuto!==false){
+      showToast("Updated — Syncing to Drive...");
+      drivePost({action:"sync_date",date:updatedDate,db:db}).then(function(){
+        showToast("Updated & synced to Drive");
+      }).catch(function(){
+        showToast("Updated locally (Drive sync failed)",true);
+      });
+    }else{
+      showToast("Entry updated");
+    }
+    return;
+  }
+
+  var d=activeDate||today();
+  var n=db.vouchers.filter(function(v){return v.date===d;}).length+1;
   var v={
-    serial:String(n).padStart(2,"0"),date:d,code:code,name:name,
-    mobile:mobile,samity:samity,branch:($("branch").value||"").trim(),
-    gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"]
+    serial:String(n).padStart(2,"0"),
+    date:d,
+    code:code,
+    name:name,
+    mobile:mobile,
+    samity:samity,
+    branch:($("branch").value||"").trim(),
+    gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"],
+    denom:denom,
+    status:"new",
+    savedAt:new Date().toISOString()
   };
-  db.vouchers.push(v);persist();
+  db.vouchers.push(v);
+  persist();
   updateMemberCount();
   clearForm();
+  renderDateTabs();
   render();
+
   if(getGasUrl() && db.settings.gasAuto!==false){
     showToast("Saved (#"+v.serial+") — Syncing to Drive...");
     drivePost({action:"save_voucher",voucher:v,db:db}).then(function(){
-      showToast("Saved & synced to Drive (#"+v.serial+")");
+      showToast("Saved & synced to Drive ("+d+")");
     }).catch(function(){
       showToast("Saved locally (Drive sync failed)",true);
     });
   }else{
-    showToast("Saved (#"+v.serial+") — Click PDF to print");
+    showToast("Saved (#"+v.serial+")");
   }
 });
 
+/* PDF Money Receipt */
 function formatMemberLine(v){
   var parts=[esc(v.code)+"_"+esc(v.name)];
   if(v.mobile)parts.push("("+esc(v.mobile)+")");
@@ -1106,13 +1730,13 @@ function formatMemberLine(v){
 }
 
 function copy(v,label){
-  var t=v.gs+v.ws+v.lt+v["in"];
+  var t=(v.gs||0)+(v.ws||0)+(v.lt||0)+(v["in"]||0);
   var branchText=(v.branch||db.settings.branch||"").trim();
   var products=[
-    {name:"General Savings",val:v.gs},
-    {name:"Willing Savings",val:v.ws},
-    {name:"LTDS",val:v.lt},
-    {name:"Installment",val:v["in"]}
+    {name:"Savings",val:v.gs||0},
+    {name:"Willing Savings",val:v.ws||0},
+    {name:"Term Deposit",val:v.lt||0},
+    {name:"Loan",val:v["in"]||0}
   ];
   var nonZero=products.filter(function(p){return p.val>0});
   var rowsToShow=nonZero.length?nonZero:products;
@@ -1150,29 +1774,138 @@ function printV(v){
   setTimeout(function(){window.print();},150);
 }
 
-function render(){
-  var h="";
-  var grandTotal=0;
-  db.vouchers.slice().reverse().forEach(function(v,i){
-    var idx=db.vouchers.length-1-i;
-    var rowTotal=(v.gs||0)+(v.ws||0)+(v.lt||0)+(v["in"]||0);
-    grandTotal+=rowTotal;
-    h+='<tr><td>'+v.serial+'</td><td>'+fmtShort(v.date)+'</td><td>'+esc(v.code)+'</td><td>'+esc(v.name)+'</td>'
-      +'<td>'+esc(v.mobile||"")+'</td><td>'+esc(v.samity||"")+'</td>'
-      +'<td class="n">'+v.gs+'</td><td class="n">'+v.ws+'</td><td class="n">'+v.lt+'</td><td class="n">'+v["in"]+'</td>'
-      +'<td class="n"><strong>'+rowTotal+'</strong></td>'
-      +'<td><button type="button" class="sm" data-p="'+idx+'">PDF</button> <button type="button" class="sm danger" data-x="'+idx+'">Delete</button></td></tr>';
-  });
-  $("list").innerHTML=h||'<tr><td colspan="12" style="color:var(--mu);text-align:center;padding:18px">No vouchers yet</td></tr>';
-  $("listSummary").textContent="Total: "+grandTotal.toLocaleString("en-US");
+function renderStatusMark(status){
+  if(status==="imported")return '<span class="mark mark-imported">&#8681; Imported</span>';
+  if(status==="changed")return '<span class="mark mark-changed">&#9998; Changed</span>';
+  if(status==="edited")return '<span class="mark mark-edited">&#9998; Edited</span>';
+  return '<span class="mark mark-new">&#10003; New</span>';
 }
 
+/* Dashboard + Table Render (scoped to activeDate) */
+function render(){
+  var dayEntries=[];
+  db.vouchers.forEach(function(v,idx){
+    if(v.date===activeDate)dayEntries.push({v:v,idx:idx});
+  });
+
+  var sumGS=0,sumWS=0,sumLT=0,sumIN=0;
+  var paidCodes=new Set();
+  var h="";
+
+  dayEntries.slice().reverse().forEach(function(item){
+    var v=item.v,idx=item.idx;
+    var gs=Number(v.gs)||0,ws=Number(v.ws)||0,lt=Number(v.lt)||0,ins=Number(v["in"])||0;
+    var rowTotal=gs+ws+lt+ins;
+    sumGS+=gs;sumWS+=ws;sumLT+=lt;sumIN+=ins;
+    if(v.code)paidCodes.add(String(v.code));
+
+    var rowCls=v.status==="changed"?"row-changed":(v.status==="imported"?"row-imported":"");
+    h+='<tr class="'+rowCls+'">'
+      +'<td>'+esc(v.serial)+'</td>'
+      +'<td>'+fmtShort(v.date)+'</td>'
+      +'<td>'+esc(v.code)+'</td>'
+      +'<td>'+esc(v.name)+'</td>'
+      +'<td>'+esc(v.mobile||"")+'</td>'
+      +'<td>'+esc(v.samity||"")+'</td>'
+      +'<td class="n">'+gs+'</td>'
+      +'<td class="n">'+ws+'</td>'
+      +'<td class="n">'+lt+'</td>'
+      +'<td class="n">'+ins+'</td>'
+      +'<td class="n"><strong>'+rowTotal+'</strong></td>'
+      +'<td>'+renderStatusMark(v.status)+'</td>'
+      +'<td>'
+        +'<button type="button" class="sm warn" data-e="'+idx+'">Edit</button> '
+        +'<button type="button" class="sm" data-p="'+idx+'">PDF</button> '
+        +'<button type="button" class="sm danger" data-x="'+idx+'">Delete</button>'
+      +'</td></tr>';
+  });
+
+  $("list").innerHTML=h||'<tr><td colspan="13" style="color:var(--mu);text-align:center;padding:20px">No entries for '+fmtVoucherDate(activeDate)+'</td></tr>';
+
+  var grandTotal=sumGS+sumWS+sumLT+sumIN;
+  var totalSavings=sumGS+sumWS+sumLT;
+  var allMembers=getLocalMembers();
+  var totalMembers=allMembers.length;
+  var collectedKnown=allMembers.filter(function(m){return paidCodes.has(m.code);}).length;
+  var remainingCount=Math.max(0,totalMembers-collectedKnown);
+
+  $("listSummary").textContent="Total: "+grandTotal.toLocaleString("en-US");
+  $("kpiGrandTotal").textContent="৳ "+grandTotal.toLocaleString("en-US");
+  $("kpiVoucherCount").textContent=dayEntries.length+(dayEntries.length===1?" receipt":" receipts");
+  $("kpiSavingsTotal").textContent="৳ "+totalSavings.toLocaleString("en-US");
+  $("kpiLoanTotal").textContent="৳ "+sumIN.toLocaleString("en-US");
+  $("kpiLoanShare").textContent=(grandTotal>0?Math.round((sumIN/grandTotal)*100):0)+"% of daily total";
+  $("kpiRemaining").textContent=remainingCount.toLocaleString("en-US");
+  $("kpiMemberStats").textContent="Collected: "+paidCodes.size+" / "+totalMembers+" members";
+
+  $("compSavings").textContent="৳ "+sumGS.toLocaleString("en-US");
+  $("compWilling").textContent="৳ "+sumWS.toLocaleString("en-US");
+  $("compTerm").textContent="৳ "+sumLT.toLocaleString("en-US");
+  $("compLoan").textContent="৳ "+sumIN.toLocaleString("en-US");
+
+  var pct=function(x){return grandTotal>0?Math.round((x/grandTotal)*100):0;};
+  $("barSavings").style.width=pct(sumGS)+"%";
+  $("barWilling").style.width=pct(sumWS)+"%";
+  $("barTerm").style.width=pct(sumLT)+"%";
+  $("barLoan").style.width=pct(sumIN)+"%";
+}
+
+/* Remaining Members Modal */
+function renderRemainingList(){
+  var paidCodes=new Set();
+  db.vouchers.forEach(function(v){if(v.date===activeDate && v.code)paidCodes.add(String(v.code));});
+  var q=($("remainingSearch").value||"").trim().toLowerCase();
+  var list=getLocalMembers().filter(function(m){
+    if(paidCodes.has(m.code))return false;
+    if(!q)return true;
+    return m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || (m.samity||"").toLowerCase().includes(q);
+  });
+  $("remainingModalTitle").textContent="Remaining Members ("+list.length+") — "+fmtVoucherDate(activeDate);
+  $("remainingRows").innerHTML=list.length?list.map(function(m){
+    return '<tr>'
+      +'<td>'+esc(m.code)+'</td>'
+      +'<td>'+esc(m.name)+'</td>'
+      +'<td>'+esc(m.mobile||"")+'</td>'
+      +'<td>'+esc(m.samity||"")+'</td>'
+      +'<td><button type="button" class="sm" data-pick="'+esc(m.code)+'">Select</button></td>'
+      +'</tr>';
+  }).join(""):'<tr><td colspan="5" style="color:var(--mu);text-align:center;padding:16px">All saved members collected!</td></tr>';
+}
+
+$("remainingCard").addEventListener("click",function(){
+  $("remainingSearch").value="";
+  renderRemainingList();
+  $("remainingModal").classList.add("open");
+});
+$("closeRemainingBtn").addEventListener("click",function(){$("remainingModal").classList.remove("open");});
+$("remainingModal").addEventListener("click",function(e){if(e.target===$("remainingModal"))$("remainingModal").classList.remove("open");});
+$("remainingSearch").addEventListener("input",renderRemainingList);
+$("remainingRows").addEventListener("click",function(e){
+  var code=e.target.getAttribute("data-pick");
+  if(code && db.members[code]){
+    var m=db.members[code];
+    applyMember({
+      code:code,name:m.name,mobile:m.mobile||"",samity:m.samity||"",group:m.group||"",
+      gs:m.gs??"",ws:m.ws??"",lt:m.lt??"","in":m["in"]??""
+    });
+    $("remainingModal").classList.remove("open");
+    $("gs").focus();
+  }
+});
+
+/* Table Actions (Edit / PDF / Delete) */
 $("list").addEventListener("click",function(e){
-  var p=e.target.getAttribute("data-p"),x=e.target.getAttribute("data-x");
+  var ed=e.target.getAttribute("data-e");
+  var p=e.target.getAttribute("data-p");
+  var x=e.target.getAttribute("data-x");
+  if(ed!==null)startEditVoucher(+ed);
   if(p!==null)printV(db.vouchers[+p]);
   if(x!==null&&confirm("Delete this voucher?")){
     var deletedVoucher=db.vouchers.splice(+x,1)[0];
-    persist();render();
+    if(editingIdx===+x)cancelEdit();
+    persist();
+    renderDateTabs();
+    render();
     if(getGasUrl() && db.settings.gasAuto!==false){
       drivePost({action:"delete_voucher",voucher:deletedVoucher,db:db}).then(function(){
         showToast("Deleted & logged to DeletedVouchers");
@@ -1181,18 +1914,20 @@ $("list").addEventListener("click",function(e){
   }
 });
 
+/* Export Active Date CSV */
 $("exp").addEventListener("click",function(){
-  var rows=[["Serial","Date","Branch","Member Code","Name","Mobile","Samity","General Savings","Willing Savings","LTDS","Installment","Total"]];
-  db.vouchers.forEach(function(v){
-    rows.push([v.serial,fmtVoucherDate(v.date),v.branch||db.settings.branch||"",v.code,v.name,v.mobile||"",v.samity||"",v.gs,v.ws,v.lt,v["in"],v.gs+v.ws+v.lt+v["in"]]);
+  var dayVouchers=db.vouchers.filter(function(v){return v.date===activeDate;});
+  var rows=[["Serial","Date","Branch","Member Code","Name","Mobile","Samity","Savings","Willing Savings","Term Deposit","Loan","Total","Status"]];
+  dayVouchers.forEach(function(v){
+    var gs=Number(v.gs)||0,ws=Number(v.ws)||0,lt=Number(v.lt)||0,ins=Number(v["in"])||0;
+    rows.push([v.serial,fmtVoucherDate(v.date),v.branch||db.settings.branch||"",v.code,v.name,v.mobile||"",v.samity||"",gs,ws,lt,ins,gs+ws+lt+ins,v.status||"new"]);
   });
   var csv="\uFEFF"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  a.download="money-receipts-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();
+  a.download="money-receipts-"+activeDate+".csv";document.body.appendChild(a);a.click();a.remove();
 });
 
-
-/* Member Excel / CSV Importer */
+/* Shared Excel / CSV Utilities */
 function updateMemberCount(){
   var el=$("memberCountTag");
   if(!el)return;
@@ -1203,20 +1938,36 @@ function updateMemberCount(){
   el.textContent=count+" saved";
 }
 
-function normCell(v){
-  return String(v==null?"":v).replace(/\s+/g," ").trim();
-}
-
+function normCell(v){return String(v==null?"":v).replace(/\s+/g," ").trim();}
 function cleanMobile(v){
   var s=normCell(v).replace(/[^\d+]/g,"");
   if(/^\d{10}$/.test(s) && s.charAt(0)==="1")s="0"+s;
   return s;
 }
-
 function cleanCode(v){
   var s=normCell(v);
   if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,"");
   return s;
+}
+function cleanNum(v){
+  var s=normCell(v).replace(/,/g,"");
+  var n=parseFloat(s);
+  return isNaN(n)?0:Math.max(0,n);
+}
+function parseAnyDate(raw){
+  var s=normCell(raw);
+  if(!s)return activeDate;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  var mDmy=s.match(/^(\d{1,2})[\/\-]([A-Za-z]{3})[\/\-](\d{4})$/);
+  if(mDmy){
+    var mi=MONTHS.findIndex(function(m){return m.toLowerCase()===mDmy[2].toLowerCase();});
+    if(mi>=0)return mDmy[3]+"-"+String(mi+1).padStart(2,"0")+"-"+mDmy[1].padStart(2,"0");
+  }
+  var mNum=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if(mNum)return mNum[3]+"-"+mNum[2].padStart(2,"0")+"-"+mNum[1].padStart(2,"0");
+  var dt=new Date(s);
+  if(!isNaN(dt.getTime()))return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+  return activeDate;
 }
 
 function parseDelimitedText(text){
@@ -1241,58 +1992,52 @@ function parseDelimitedText(text){
   return rows;
 }
 
+function readUploadedSpreadsheet(file,onRows){
+  var fname=file.name.toLowerCase();
+  if(/\.(csv|tsv|txt)$/i.test(fname)){
+    var reader=new FileReader();
+    reader.onload=function(ev){onRows([parseDelimitedText(ev.target.result)]);};
+    reader.onerror=function(){showToast("File read failed",true);};
+    reader.readAsText(file);
+    return;
+  }
+  if(typeof XLSX==="undefined"){
+    showToast("Excel library not loaded (check internet or use CSV)",true);
+    return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});
+      var allSheets=wb.SheetNames.map(function(sh){
+        return XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,raw:false,defval:""});
+      });
+      onRows(allSheets);
+    }catch(err){
+      showToast("Excel parse failed: "+err.message,true);
+    }
+  };
+  reader.onerror=function(){showToast("File read failed",true);};
+  reader.readAsArrayBuffer(file);
+}
+
+/* 1. Member List Importer (Settings -> Upload Member List) */
 function importMemberRows(rows){
   if(!rows || !rows.length)return 0;
   var hi=-1,map=null;
-  var scanLimit=Math.min(rows.length,15);
-
-  for(var i=0;i<scanLimit;i++){
-    var rawCells=(rows[i]||[]).map(function(c){return normCell(c).toLowerCase();});
-    var normCells=rawCells.map(function(c){return c.replace(/[^a-z0-9]/g,"");});
-
-    var idxCode=normCells.findIndex(function(c){
-      return /^(membercode|customercode|customerno|memcode|code|custno|custid|memberid)$/.test(c);
-    });
-    var idxMemberName=normCells.findIndex(function(c){
-      return /^(membername|customername|memname|custname)$/.test(c);
-    });
-    var idxPlainName=normCells.findIndex(function(c){
-      return c==="name";
-    });
-    var idxSamity=normCells.findIndex(function(c){
-      return /^(samity|samityname|center|centername|groupname|somity|somityname)$/.test(c);
-    });
-    var idxMobile=normCells.findIndex(function(c){
-      return /^(phonemobile|mobile|mobileno|phone|phoneno|contact|contactno|cell)$/.test(c) || c.indexOf("mobile")>=0 || c.indexOf("phone")>=0;
-    });
+  for(var i=0;i<Math.min(rows.length,15);i++){
+    var normCells=(rows[i]||[]).map(function(c){return normCell(c).toLowerCase().replace(/[^a-z0-9]/g,"");});
+    var idxCode=normCells.findIndex(function(c){return /^(membercode|customercode|customerno|memcode|code|custno|custid|memberid)$/.test(c);});
+    var idxMemberName=normCells.findIndex(function(c){return /^(membername|customername|memname|custname)$/.test(c);});
+    var idxPlainName=normCells.findIndex(function(c){return c==="name";});
+    var idxSamity=normCells.findIndex(function(c){return /^(samity|samityname|center|centername|groupname|somity|somityname)$/.test(c);});
+    var idxMobile=normCells.findIndex(function(c){return /^(phonemobile|mobile|mobileno|phone|phoneno|contact|contactno|cell)$/.test(c) || c.indexOf("mobile")>=0 || c.indexOf("phone")>=0;});
 
     var idxName=idxMemberName>=0?idxMemberName:idxPlainName;
-    if(idxSamity<0 && idxMemberName>=0 && idxPlainName>=0 && idxPlainName!==idxMemberName){
-      idxSamity=idxPlainName;
-    }
-
-    if(idxCode>=0 && idxName>=0){
-      hi=i;
-      map={code:idxCode,name:idxName,mobile:idxMobile,samity:idxSamity};
-      break;
-    }
+    if(idxSamity<0 && idxMemberName>=0 && idxPlainName>=0 && idxPlainName!==idxMemberName)idxSamity=idxPlainName;
+    if(idxCode>=0 && idxName>=0){hi=i;map={code:idxCode,name:idxName,mobile:idxMobile,samity:idxSamity};break;}
   }
-
-  // Fallback if no header row matched: detect columns by data pattern
-  if(!map){
-    var startRow=0;
-    var sample=rows.find(function(r){return r && r.filter(function(c){return normCell(c)!=="";}).length>=2;})||[];
-    var nonEmptyIdx=[];
-    for(var c=0;c<sample.length;c++){if(normCell(sample[c])!=="")nonEmptyIdx.push(c);}
-    if(nonEmptyIdx.length>=4){
-      map={samity:nonEmptyIdx[0],code:nonEmptyIdx[1],mobile:nonEmptyIdx[2],name:nonEmptyIdx[3]};
-    }else if(nonEmptyIdx.length>=2){
-      map={code:nonEmptyIdx[0],name:nonEmptyIdx[1],mobile:nonEmptyIdx[2]??-1,samity:-1};
-    }else{
-      return 0;
-    }
-    hi=startRow-1;
-  }
+  if(!map)return 0;
 
   var added=0;
   for(var r=hi+1;r<rows.length;r++){
@@ -1300,82 +2045,34 @@ function importMemberRows(rows){
     if(!row || !row.length)continue;
     var code=cleanCode(row[map.code]);
     var name=normCell(row[map.name]);
-    if(!code || !name || name==="-")continue;
-    if(!/\d/.test(code))continue;
+    if(!code || !name || name==="-" || !/\d/.test(code))continue;
     var mobile=map.mobile>=0?cleanMobile(row[map.mobile]):"";
     var samity=map.samity>=0?normCell(row[map.samity]):"";
-
     var prev=db.members[code]||{};
-    db.members[code]=Object.assign(prev,{
-      name:name,
-      mobile:mobile||prev.mobile||"",
-      samity:samity||prev.samity||""
-    });
+    db.members[code]=Object.assign(prev,{name:name,mobile:mobile||prev.mobile||"",samity:samity||prev.samity||""});
     added++;
   }
   return added;
 }
 
-$("uploadMembersBtn").addEventListener("click",function(){
-  $("memberExcelFile").click();
-});
-
+$("uploadMembersBtn").addEventListener("click",function(){$("memberExcelFile").click();});
 $("memberExcelFile").addEventListener("change",function(){
   var file=this.files && this.files[0];
+  var ref=this;
   if(!file)return;
-  var fname=file.name.toLowerCase();
-  var inputRef=this;
-
-  function finishImport(count){
-    inputRef.value="";
-    if(!count){
-      showToast("No valid member rows found",true);
-      return;
-    }
+  readUploadedSpreadsheet(file,function(sheets){
+    ref.value="";
+    var total=0;
+    sheets.forEach(function(rows){total+=importMemberRows(rows);});
+    if(!total){showToast("No valid member rows found",true);return;}
     persist();
     updateMemberCount();
-    showToast("Imported "+count+" members");
+    render();
+    showToast("Imported "+total+" members");
     if(getGasUrl() && db.settings.gasAuto!==false){
       drivePost({action:"backup",db:db}).catch(function(){});
     }
-  }
-
-  if(/\.(csv|tsv|txt)$/i.test(fname)){
-    var reader=new FileReader();
-    reader.onload=function(ev){
-      var rows=parseDelimitedText(ev.target.result);
-      finishImport(importMemberRows(rows));
-    };
-    reader.onerror=function(){inputRef.value="";showToast("File read failed",true);};
-    reader.readAsText(file);
-    return;
-  }
-
-  if(typeof XLSX==="undefined"){
-    inputRef.value="";
-    showToast("Excel library not loaded (check internet or use CSV)",true);
-    return;
-  }
-
-  var reader=new FileReader();
-  reader.onload=function(ev){
-    try{
-      var data=new Uint8Array(ev.target.result);
-      var wb=XLSX.read(data,{type:"array"});
-      var totalAdded=0;
-      wb.SheetNames.forEach(function(shName){
-        var sh=wb.Sheets[shName];
-        var rows=XLSX.utils.sheet_to_json(sh,{header:1,raw:false,defval:""});
-        totalAdded+=importMemberRows(rows);
-      });
-      finishImport(totalAdded);
-    }catch(err){
-      inputRef.value="";
-      showToast("Excel parse failed: "+err.message,true);
-    }
-  };
-  reader.onerror=function(){inputRef.value="";showToast("File read failed",true);};
-  reader.readAsArrayBuffer(file);
+  });
 });
 
 $("clearMembersBtn").addEventListener("click",function(){
@@ -1383,16 +2080,124 @@ $("clearMembersBtn").addEventListener("click",function(){
   db.members={};
   persist();
   updateMemberCount();
+  render();
   showToast("Member list cleared");
   if(getGasUrl() && db.settings.gasAuto!==false){
     drivePost({action:"backup",db:db}).catch(function(){});
   }
 });
 
-updateMemberCount();
+/* 2. Saved Sheet / Vouchers Importer (Import Sheet button -> marks rows as 'imported') */
+function importVoucherRows(rows){
+  if(!rows || !rows.length)return 0;
+  var hi=-1,map=null;
+  for(var i=0;i<Math.min(rows.length,15);i++){
+    var nc=(rows[i]||[]).map(function(c){return normCell(c).toLowerCase().replace(/[^a-z0-9]/g,"");});
+    var idxCode=nc.findIndex(function(c){return /^(membercode|customercode|customerno|code|custno|memberid)$/.test(c);});
+    var idxGS=nc.findIndex(function(c){return /^(savings|generalsavings|gs)$/.test(c);});
+    var idxWS=nc.findIndex(function(c){return /^(willingsavings|willing|ws)$/.test(c);});
+    var idxLT=nc.findIndex(function(c){return /^(termdeposit|termdep|ltds|td)$/.test(c);});
+    var idxIN=nc.findIndex(function(c){return /^(loan|installment|inst|loancollection)$/.test(c);});
 
+    if(idxCode>=0 && (idxGS>=0 || idxWS>=0 || idxLT>=0 || idxIN>=0)){
+      hi=i;
+      map={
+        serial:nc.findIndex(function(c){return /^(serial|serialno|sl)$/.test(c);}),
+        date:nc.findIndex(function(c){return c==="date";}),
+        branch:nc.findIndex(function(c){return /^(branch|branchname)$/.test(c);}),
+        code:idxCode,
+        name:nc.findIndex(function(c){return /^(membername|customername|name)$/.test(c);}),
+        mobile:nc.findIndex(function(c){return /^(mobile|mobileno|phone|phonemobile)$/.test(c);}),
+        samity:nc.findIndex(function(c){return /^(samity|samityname)$/.test(c);}),
+        gs:idxGS,ws:idxWS,lt:idxLT,"in":idxIN
+      };
+      break;
+    }
+  }
+  if(!map)return 0;
+
+  var imported=0;
+  var touchedDates=new Set();
+
+  for(var r=hi+1;r<rows.length;r++){
+    var row=rows[r];
+    if(!row || !row.length)continue;
+    var code=cleanCode(row[map.code]);
+    if(!code || !/\d/.test(code))continue;
+
+    var gs=map.gs>=0?cleanNum(row[map.gs]):0;
+    var ws=map.ws>=0?cleanNum(row[map.ws]):0;
+    var lt=map.lt>=0?cleanNum(row[map.lt]):0;
+    var ins=map["in"]>=0?cleanNum(row[map["in"]]):0;
+
+    var cached=db.members[code]||{};
+    var name=(map.name>=0?normCell(row[map.name]):"") || cached.name || ("Member "+code);
+    var mobile=(map.mobile>=0?cleanMobile(row[map.mobile]):"") || cached.mobile || "";
+    var samity=(map.samity>=0?normCell(row[map.samity]):"") || cached.samity || "";
+    var dateVal=map.date>=0?parseAnyDate(row[map.date]):activeDate;
+    var branchVal=(map.branch>=0?normCell(row[map.branch]):"") || ($("branch").value||"").trim();
+
+    if(name && name!==("Member "+code)){
+      db.members[code]=Object.assign(cached,{name:name,mobile:mobile,samity:samity});
+    }
+
+    var serialVal=map.serial>=0?normCell(row[map.serial]):"";
+    if(!serialVal){
+      var cnt=db.vouchers.filter(function(v){return v.date===dateVal;}).length+1;
+      serialVal=String(cnt).padStart(2,"0");
+    }
+
+    db.vouchers.push({
+      serial:serialVal,
+      date:dateVal,
+      branch:branchVal,
+      code:code,
+      name:name,
+      mobile:mobile,
+      samity:samity,
+      gs:gs,ws:ws,lt:lt,"in":ins,
+      status:"imported",
+      savedAt:new Date().toISOString()
+    });
+    touchedDates.add(dateVal);
+    imported++;
+  }
+
+  if(touchedDates.size===1){
+    var onlyDate=Array.from(touchedDates)[0];
+    if(onlyDate!==activeDate)activeDate=onlyDate;
+  }
+  return imported;
+}
+
+$("importSheetBtn").addEventListener("click",function(){$("voucherImportFile").click();});
+$("voucherImportFile").addEventListener("change",function(){
+  var file=this.files && this.files[0];
+  var ref=this;
+  if(!file)return;
+  readUploadedSpreadsheet(file,function(sheets){
+    ref.value="";
+    var total=0;
+    sheets.forEach(function(rows){total+=importVoucherRows(rows);});
+    if(!total){showToast("No valid voucher rows found in sheet",true);return;}
+    persist();
+    updateMemberCount();
+    $("activeDate").value=activeDate;
+    $("activeDateChip").textContent=fmtVoucherDate(activeDate);
+    $("vouchersHeading").textContent="Vouchers ("+fmtVoucherDate(activeDate)+")";
+    renderDateTabs();
+    render();
+    showToast("Imported "+total+" entries (marked Imported)");
+    if(getGasUrl() && db.settings.gasAuto!==false){
+      drivePost({action:"backup",db:db}).catch(function(){});
+    }
+  });
+});
+
+/* Initial Boot */
+updateMemberCount();
+setActiveDate(today());
 updateLiveTotal();
-render();
 })();
 </script>
 </body>
