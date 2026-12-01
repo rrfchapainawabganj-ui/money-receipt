@@ -945,17 +945,21 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
 
 <!-- Remaining Members Modal -->
 <div class="modal-backdrop" id="remainingModal">
-  <div class="modal-box wide">
+  <div class="modal-box wide" style="width:min(820px,100%)">
     <div class="modal-head">
       <strong id="remainingModalTitle">Remaining Members</strong>
-      <button type="button" class="ghost" id="closeRemainingBtn">Close</button>
+      <div class="btn-group">
+        <button type="button" class="date-tab active" id="remScopeDay">Today</button>
+        <button type="button" class="date-tab" id="remScopeMonth">Full Month</button>
+        <button type="button" class="ghost" id="closeRemainingBtn">Close</button>
+      </div>
     </div>
     <div class="modal-body">
-      <input id="remainingSearch" placeholder="Search remaining member by name, code or samity...">
-      <div class="tw" style="max-height:55vh;overflow-y:auto">
+      <input id="remainingSearch" placeholder="Search remaining member by name, code, mobile or samity...">
+      <div class="tw" style="max-height:58vh;overflow-y:auto">
         <table class="l">
           <thead>
-            <tr><th>Code</th><th>Name</th><th>Samity</th><th class="n">Installment</th><th class="n">Paid</th><th class="n">Due</th><th></th></tr>
+            <tr><th>Ins. Date</th><th>Code</th><th>Name</th><th>Mobile</th><th>Samity</th><th class="n">Installment</th><th class="n">Paid</th><th class="n">Due</th><th></th></tr>
           </thead>
           <tbody id="remainingRows"></tbody>
         </table>
@@ -968,10 +972,11 @@ table.p{border-collapse:collapse;width:85mm;margin-top:6px}
 
 <script>
 (function(){
-var KEY="money_receipt_v2";
+var CFG_KEY="money_receipt_cfg_v16";
 var DEFAULT_OMNI="http://202.84.37.187:2121";
 var NOTES=[1000,500,200,100,50,20,10,5,2,1];
 
+/* Fully Online Mode: only lightweight connection settings stay in browser; zero data (vouchers/members/schedule) saved locally */
 var db={
   settings:{
     org:"Rural Reconstruction Foundation",
@@ -988,20 +993,47 @@ var db={
   branchMap:{},
   schedule:{}
 };
-try{var s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s));}catch(e){}
-if(!db.settings)db.settings={};
+
+try{
+  // One-time migrate only connection settings from old key, then purge old cached data
+  var oldRaw=localStorage.getItem("money_receipt_v2");
+  if(oldRaw){
+    var oldObj=JSON.parse(oldRaw);
+    if(oldObj && oldObj.settings && !localStorage.getItem(CFG_KEY)){
+      localStorage.setItem(CFG_KEY, JSON.stringify({
+        org: oldObj.settings.org || "Rural Reconstruction Foundation",
+        omniUrl: oldObj.settings.omniUrl || DEFAULT_OMNI,
+        gasUrl: oldObj.settings.gasUrl || "",
+        gasAuto: oldObj.settings.gasAuto !== false,
+        requireCashMatch: oldObj.settings.requireCashMatch !== false,
+        theme: oldObj.settings.theme || ""
+      }));
+    }
+    localStorage.removeItem("money_receipt_v2");
+  }
+  var cfgRaw=localStorage.getItem(CFG_KEY);
+  if(cfgRaw){
+    var cfg=JSON.parse(cfgRaw);
+    db.settings=Object.assign(db.settings, cfg);
+  }
+}catch(e){}
 if(!db.settings.org)db.settings.org="Rural Reconstruction Foundation";
 if(!db.settings.omniUrl)db.settings.omniUrl=DEFAULT_OMNI;
-if(!db.vouchers)db.vouchers=[];
-if(!db.members)db.members={};
-if(!db.groups)db.groups={};
-if(!db.branchMap)db.branchMap={};
-if(!db.schedule)db.schedule={};
-if(db.settings.branch==="161503-Ranihati  Branch" && !db.settings.branchFromOmni){
-  db.settings.branch="";
-}
+db.settings.branch="";
+db.settings.branchCode="";
 
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+function persist(){
+  try{
+    localStorage.setItem(CFG_KEY, JSON.stringify({
+      org: db.settings.org || "Rural Reconstruction Foundation",
+      omniUrl: db.settings.omniUrl || DEFAULT_OMNI,
+      gasUrl: db.settings.gasUrl || "",
+      gasAuto: db.settings.gasAuto !== false,
+      requireCashMatch: db.settings.requireCashMatch !== false,
+      theme: db.settings.theme || ""
+    }));
+  }catch(e){}
+}
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t??"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -1974,18 +2006,15 @@ function render(){
 /* =========================================================
    Repay Schedule Auto-Sync (RepayScdCollec) + Daily/Monthly OTR
    ========================================================= */
-function monthKeyOf(isoDate){return String(isoDate||today()).slice(0,7);}
+function runningMonthKey(){return today().slice(0,7);}
+function monthKeyOf(isoDate){return runningMonthKey();}
 function monthBoundsDmy(ym){
   var p=ym.split("-").map(Number);
   var y=p[0],m=p[1];
   var lastDay=new Date(y,m,0).getDate();
   var mm=String(m).padStart(2,"0");
-  // FromDate is ALWAYS 19 months before activeDate
-  var ap=(activeDate||today()).split("-").map(Number);
-  var fromDt=new Date(ap[0], (ap[1]-1)-19, ap[2]);
-  var fd=String(fromDt.getDate()).padStart(2,"0")+"/"+String(fromDt.getMonth()+1).padStart(2,"0")+"/"+fromDt.getFullYear();
   return {
-    fromDate:fd,
+    fromDate:"01/"+mm+"/"+y,
     toDate:String(lastDay).padStart(2,"0")+"/"+mm+"/"+y,
     label:(MONTHS[m-1]||mm)+" "+y
   };
@@ -1995,12 +2024,13 @@ function getScheduleBucket(ym){
   return (db.schedule && db.schedule[ym])?db.schedule[ym]:null;
 }
 
-function getLoanPaidMapByDate(ym){
+function getLoanPaidByCodeInMonth(ym, maxDateIso){
   var map={};
   db.vouchers.forEach(function(v){
     if(!v.date || v.date.slice(0,7)!==ym || !v.code)return;
-    var k=v.date+"|"+String(v.code);
-    map[k]=(map[k]||0)+(Number(v["in"])||0);
+    if(maxDateIso && v.date>maxDateIso)return;
+    var c=String(v.code);
+    map[c]=(map[c]||0)+(Number(v["in"])||0);
   });
   return map;
 }
@@ -2009,47 +2039,87 @@ function computeOtrStats(){
   var ym=monthKeyOf(activeDate);
   var bucket=getScheduleBucket(ym);
   var items=(bucket && Array.isArray(bucket.items))?bucket.items:[];
-  var paidByDateCode=getLoanPaidMapByDate(ym);
 
-  // Aggregate scheduled rows by date|code in case a member has multiple loans
-  var dailyMap={}, monthlyMap={};
+  // App loan collections:
+  // 1) Up to activeDate in running month (so 2nd's installment paid on 1st counts for 2nd!)
+  var appPaidUpToActive=getLoanPaidByCodeInMonth(ym, activeDate);
+  // 2) Full running month total per member (for Monthly OTR)
+  var appPaidFullMonth=getLoanPaidByCodeInMonth(ym, null);
+
+  // Aggregate scheduled installments by (date|code)
+  var monthlyMap={};
+  var codeDatesMap={};
   items.forEach(function(it){
     if(!it.code)return;
     var d=it.date||activeDate;
-    var mk=d+"|"+it.code;
+    var code=String(it.code);
+    var mk=d+"|"+code;
     if(!monthlyMap[mk]){
       monthlyMap[mk]={
-        date:d,code:it.code,name:it.name||"",samity:it.samity||"",mobile:it.mobile||"",
+        date:d,code:code,name:it.name||"",samity:it.samity||"",mobile:it.mobile||"",
         installment:0,omniCollected:0
       };
     }
     monthlyMap[mk].installment+=(Number(it.installment)||0);
     monthlyMap[mk].omniCollected+=(Number(it.omniCollected)||0);
-    if(d===activeDate){
-      dailyMap[it.code]=monthlyMap[mk];
-    }
+    if(!codeDatesMap[code])codeDatesMap[code]=[];
+    if(codeDatesMap[code].indexOf(d)<0)codeDatesMap[code].push(d);
   });
 
-  var dailyRec=0,dailyOnTime=0,dailyPaidTotal=0,dailyRemaining=[];
+  // Allocate each member's cumulative payments chronologically across their scheduled dates
+  // so early/advance payments (e.g. paid on 1st for 2nd's installment) automatically credit the 2nd!
+  var allocUpToActive={};
+  var allocFullMonth={};
+  Object.keys(codeDatesMap).forEach(function(code){
+    var dates=codeDatesMap[code].slice().sort();
+    var totalOmni=0;
+    dates.forEach(function(d){totalOmni+=(monthlyMap[d+"|"+code].omniCollected||0);});
+
+    // Pool up to activeDate (advance/early payments included)
+    var poolDay=Math.max(appPaidUpToActive[code]||0, totalOmni);
+    // Pool for full month
+    var poolMonth=Math.max(appPaidFullMonth[code]||0, totalOmni);
+
+    dates.forEach(function(d, idx){
+      var mk=d+"|"+code;
+      var inst=monthlyMap[mk].installment||0;
+      var isLast=(idx===dates.length-1);
+
+      // For daily allocation: if multiple dates exist, satisfy earlier dates first;
+      // if this is the member's last/only date up to activeDate, carry any excess too so OTR reflects exact %
+      var takeDay=isLast?poolDay:Math.min(inst, poolDay);
+      allocUpToActive[mk]=takeDay;
+      poolDay=Math.max(0, poolDay-takeDay);
+
+      var takeMonth=isLast?poolMonth:Math.min(inst, poolMonth);
+      allocFullMonth[mk]=takeMonth;
+      poolMonth=Math.max(0, poolMonth-takeMonth);
+    });
+  });
+
+  // Daily OTR: only members scheduled on activeDate
+  var dailyRec=0,dailyCollected=0,dailyRemaining=[];
   var dailySchedCount=0,dailyDoneCount=0;
-  Object.keys(dailyMap).forEach(function(code){
-    var row=dailyMap[code];
-    var appPaid=paidByDateCode[activeDate+"|"+code]||0;
-    var paid=Math.max(appPaid,row.omniCollected||0);
+  Object.keys(monthlyMap).forEach(function(mk){
+    var row=monthlyMap[mk];
+    if(row.date!==activeDate)return;
     var inst=row.installment||0;
-    var onTime=Math.min(paid,inst);
-    var due=Math.max(0,inst-paid);
+    var paid=allocUpToActive[mk]||0;
+    var due=Math.max(0, inst-paid);
+
     dailySchedCount++;
     dailyRec+=inst;
-    dailyOnTime+=onTime;
-    dailyPaidTotal+=paid;
-    if(due<=0 && inst>0)dailyDoneCount++;
-    else if(inst>0 || paid<=0){
+    dailyCollected+=paid;
+
+    if(due<=0 && inst>0){
+      dailyDoneCount++;
+    }else if(inst>0 || paid<=0){
       dailyRemaining.push({
-        code:code,
-        name:row.name||(db.members[code]&&db.members[code].name)||("Member "+code),
-        samity:row.samity||(db.members[code]&&db.members[code].samity)||"",
-        mobile:row.mobile||(db.members[code]&&db.members[code].mobile)||"",
+        date:row.date,
+        code:row.code,
+        name:row.name||(db.members[row.code]&&db.members[row.code].name)||("Member "+row.code),
+        samity:row.samity||(db.members[row.code]&&db.members[row.code].samity)||"",
+        mobile:row.mobile||(db.members[row.code]&&db.members[row.code].mobile)||"",
         installment:inst,
         paid:paid,
         due:due
@@ -2057,16 +2127,45 @@ function computeOtrStats(){
     }
   });
 
-  var monthRec=0,monthOnTime=0,monthPaidTotal=0;
+  // Monthly OTR: Total Loan Collection (all loan collections in running month) / Total Monthly Recoverable
+  var monthRec=0,monthCollected=0,monthlyRemaining=[];
+  var monthSchedCount=0,monthDoneCount=0;
+  var scheduledCodes=new Set();
   Object.keys(monthlyMap).forEach(function(mk){
     var row=monthlyMap[mk];
-    var appPaid=paidByDateCode[mk]||0;
-    var paid=Math.max(appPaid,row.omniCollected||0);
+    scheduledCodes.add(row.code);
     var inst=row.installment||0;
+    var paid=allocFullMonth[mk]||0;
+    var due=Math.max(0, inst-paid);
+
+    monthSchedCount++;
     monthRec+=inst;
-    monthOnTime+=Math.min(paid,inst);
-    monthPaidTotal+=paid;
+    monthCollected+=paid;
+
+    if(due<=0 && inst>0){
+      monthDoneCount++;
+    }else if(inst>0 || paid<=0){
+      monthlyRemaining.push({
+        date:row.date,
+        code:row.code,
+        name:row.name||(db.members[row.code]&&db.members[row.code].name)||("Member "+row.code),
+        samity:row.samity||(db.members[row.code]&&db.members[row.code].samity)||"",
+        mobile:row.mobile||(db.members[row.code]&&db.members[row.code].mobile)||"",
+        installment:inst,
+        paid:paid,
+        due:due
+      });
+    }
   });
+
+  // Also include any loan collections in the running month from members not in the schedule
+  Object.keys(appPaidFullMonth).forEach(function(code){
+    if(!scheduledCodes.has(code)){
+      monthCollected+=(appPaidFullMonth[code]||0);
+    }
+  });
+
+  monthlyRemaining.sort(function(a,b){return String(a.date).localeCompare(String(b.date)) || String(a.code).localeCompare(String(b.code));});
 
   return {
     ym:ym,
@@ -2075,14 +2174,17 @@ function computeOtrStats(){
     dailySchedCount:dailySchedCount,
     dailyDoneCount:dailyDoneCount,
     dailyRec:dailyRec,
-    dailyOnTime:dailyOnTime,
-    dailyPaidTotal:dailyPaidTotal,
-    dailyOtr:dailyRec>0?((dailyOnTime/dailyRec)*100):null,
+    dailyOnTime:dailyCollected,
+    dailyPaidTotal:dailyCollected,
+    dailyOtr:dailyRec>0?((dailyCollected/dailyRec)*100):null,
     dailyRemaining:dailyRemaining,
+    monthSchedCount:monthSchedCount,
+    monthDoneCount:monthDoneCount,
     monthRec:monthRec,
-    monthOnTime:monthOnTime,
-    monthPaidTotal:monthPaidTotal,
-    monthOtr:monthRec>0?((monthOnTime/monthRec)*100):null
+    monthOnTime:monthCollected,
+    monthPaidTotal:monthCollected,
+    monthOtr:monthRec>0?((monthCollected/monthRec)*100):null,
+    monthlyRemaining:monthlyRemaining
   };
 }
 
@@ -2129,18 +2231,18 @@ function renderOtrAndRemaining(paidCodes){
     $("scheduleSyncMeta").textContent="Schedule: Not synced";
   }
 
-  // Members Remaining KPI: prefer scheduled members for activeDate; fallback to saved member list
+  // Members Remaining KPI: ONLY from Repayment Schedule (never from local member list)
   if(st.dailySchedCount>0){
     var dueSum=st.dailyRemaining.reduce(function(s,x){return s+(x.due||0);},0);
     $("kpiRemaining").textContent=st.dailyRemaining.length.toLocaleString("en-US");
-    $("kpiMemberStats").textContent="Due: ৳ "+dueSum.toLocaleString("en-US")+" ("+st.dailyDoneCount+"/"+st.dailySchedCount+")";
+    $("kpiMemberStats").textContent="Today Due: ৳ "+dueSum.toLocaleString("en-US")+" ("+st.dailyDoneCount+"/"+st.dailySchedCount+")";
+  }else if(st.monthSchedCount>0){
+    var mDueSum=st.monthlyRemaining.reduce(function(s,x){return s+(x.due||0);},0);
+    $("kpiRemaining").textContent=st.monthlyRemaining.length.toLocaleString("en-US");
+    $("kpiMemberStats").textContent="Month Due: ৳ "+mDueSum.toLocaleString("en-US")+" ("+st.monthDoneCount+"/"+st.monthSchedCount+")";
   }else{
-    var allMembers=getLocalMembers();
-    var totalMembers=allMembers.length;
-    var collectedKnown=allMembers.filter(function(m){return paidCodes.has(m.code);}).length;
-    var remainingCount=Math.max(0,totalMembers-collectedKnown);
-    $("kpiRemaining").textContent=remainingCount.toLocaleString("en-US");
-    $("kpiMemberStats").textContent="Collected: "+paidCodes.size+" / "+totalMembers+" members";
+    $("kpiRemaining").textContent="0";
+    $("kpiMemberStats").textContent="No schedule synced";
   }
 }
 
@@ -2419,12 +2521,7 @@ function syncScheduleFromOmni(targetDate, silent){
 }
 
 function maybeAutoSyncSchedule(branchCode, branchChanged){
-  var ym=monthKeyOf(activeDate);
-  var existing=getScheduleBucket(ym);
-  var stale=!existing || branchChanged || (existing.branchCode && branchCode && existing.branchCode!==branchCode);
-  if(stale){
-    syncScheduleFromOmni(activeDate,true);
-  }
+  syncScheduleFromOmni(today(),true);
 }
 
 $("syncOtrBtn").addEventListener("click",function(){
@@ -2453,42 +2550,65 @@ $("scheduleUploadFile").addEventListener("change",function(){
   });
 });
 
-/* Remaining Members Modal (Schedule-aware with Installment, Paid, Due) */
+/* Remaining Members Modal (Schedule-aware with Ins. Date, Mobile, Samity, Installment, Paid, Due) */
+var remScope="day";
+
+function updateRemScopeBtns(){
+  $("remScopeDay").classList.toggle("active",remScope==="day");
+  $("remScopeMonth").classList.toggle("active",remScope==="month");
+}
+
 function renderRemainingList(){
   var st=computeOtrStats();
   var q=($("remainingSearch").value||"").trim().toLowerCase();
   var rowsList=[];
+  var scopeLabel=fmtVoucherDate(activeDate);
 
-  if(st.dailySchedCount>0){
-    rowsList=st.dailyRemaining;
+  if(remScope==="month" && st.monthSchedCount>0){
+    rowsList=st.monthlyRemaining;
+    scopeLabel=monthBoundsDmy(st.ym).label;
+  }else if(st.dailySchedCount>0){
+    rowsList=st.dailyRemaining.map(function(m){return Object.assign({date:activeDate},m);});
+  }else if(st.monthSchedCount>0){
+    remScope="month";
+    updateRemScopeBtns();
+    rowsList=st.monthlyRemaining;
+    scopeLabel=monthBoundsDmy(st.ym).label;
   }else{
-    var paidCodes=new Set();
-    db.vouchers.forEach(function(v){if(v.date===activeDate && v.code)paidCodes.add(String(v.code));});
-    rowsList=getLocalMembers().filter(function(m){return !paidCodes.has(m.code);}).map(function(m){
-      return {code:m.code,name:m.name,samity:m.samity||"",mobile:m.mobile||"",installment:0,paid:0,due:0};
-    });
+    rowsList=[];
   }
 
   var filtered=rowsList.filter(function(m){
     if(!q)return true;
-    return (m.name||"").toLowerCase().includes(q) || (m.code||"").toLowerCase().includes(q) || (m.samity||"").toLowerCase().includes(q);
+    return (m.name||"").toLowerCase().includes(q)
+      || (m.code||"").toLowerCase().includes(q)
+      || (m.mobile||"").toLowerCase().includes(q)
+      || (m.samity||"").toLowerCase().includes(q);
   });
 
-  $("remainingModalTitle").textContent="Remaining Members ("+filtered.length+") — "+fmtVoucherDate(activeDate);
+  $("remainingModalTitle").textContent="Remaining Members ("+filtered.length+") — "+scopeLabel;
   $("remainingRows").innerHTML=filtered.length?filtered.map(function(m){
     return '<tr>'
+      +'<td>'+(m.date?fmtShort(m.date):"-")+'</td>'
       +'<td>'+esc(m.code)+'</td>'
       +'<td>'+esc(m.name)+'</td>'
+      +'<td>'+esc(m.mobile||"")+'</td>'
       +'<td>'+esc(m.samity||"")+'</td>'
       +'<td class="n">'+(m.installment?m.installment.toLocaleString("en-US"):"-")+'</td>'
       +'<td class="n">'+(m.paid?m.paid.toLocaleString("en-US"):"0")+'</td>'
       +'<td class="n"><strong>'+(m.due?m.due.toLocaleString("en-US"):"-")+'</strong></td>'
       +'<td><button type="button" class="sm" data-pick="'+esc(m.code)+'" data-due="'+(m.due||0)+'">Select</button></td>'
       +'</tr>';
-  }).join(""):'<tr><td colspan="7" style="color:var(--mu);text-align:center;padding:16px">All members collected!</td></tr>';
+  }).join(""):'<tr><td colspan="9" style="color:var(--mu);text-align:center;padding:16px">No remaining members in Repayment Schedule</td></tr>';
 }
 
+$("remScopeDay").addEventListener("click",function(){remScope="day";updateRemScopeBtns();renderRemainingList();});
+$("remScopeMonth").addEventListener("click",function(){remScope="month";updateRemScopeBtns();renderRemainingList();});
+
 $("remainingCard").addEventListener("click",function(){
+  var st=computeOtrStats();
+  remScope=st.dailySchedCount>0?"day":"month";
+  updateRemScopeBtns();
   $("remainingSearch").value="";
   renderRemainingList();
   $("remainingModal").classList.add("open");
