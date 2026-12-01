@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money Receipt</title>
+<style>
+:root{
+  --bg:#f1f5f9;
+  --card:#ffffff;
+  --tx:#0f172a;
+  --mu:#64748b;
+  --bd:#e2e8f0;
+  --bd-strong:#cbd5e1;
+  --ac:#0f766e;
+  --ac-hover:#115e59;
+  --ac-soft:rgba(15,118,110,.1);
+  --act:#ffffff;
+  --hover:#f8fafc;
+  --active-item:#e6fffa;
+  --danger:#dc2626;
+  --danger-soft:rgba(220,38,38,.08);
+  --shadow:0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;
+    --card:#111827;
+    --tx:#f1f5f9;
+    --mu:#94a3b8;
+    --bd:#1f2937;
+    --bd-strong:#334155;
+    --ac:#14b8a6;
+    --ac-hover:#2dd4bf;
+    --ac-soft:rgba(20,184,166,.14);
+    --act:#042f2e;
+    --hover:#1e293b;
+    --active-item:#134e4a;
+    --danger:#f87171;
+    --danger-soft:rgba(248,113,113,.12);
+    --shadow:0 2px 8px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+
+/* Top Bar */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--ac);
+  box-shadow:0 0 0 4px var(--ac-soft);
+}
+h1{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;margin:0}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.branch-pill{
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--ac);
+  background:var(--ac-soft);
+  padding:5px 11px;
+  border-radius:999px;
+  max-width:300px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* Cards */
+.card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.card-title{font-size:.95rem;font-weight:700;margin:0;color:var(--tx)}
+
+/* Form Grid */
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.grid-2{grid-template-columns:2fr 1fr}
+.grid-2-eq{grid-template-columns:1fr 1.6fr}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:680px){
+  .grid-2,.grid-2-eq{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
+.field{position:relative}
+label{
+  display:block;
+  font-size:.75rem;
+  font-weight:600;
+  color:var(--mu);
+  margin-bottom:5px;
+  letter-spacing:.01em;
+}
+input{
+  width:100%;
+  padding:9px 11px;
+  border:1px solid var(--bd-strong);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--tx);
+  font:inherit;
+  font-size:.9rem;
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus{
+  outline:none;
+  border-color:var(--ac);
+  box-shadow:0 0 0 3px var(--ac-soft);
+}
+
+/* Action Bar with Live Total */
+.form-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--bd);
+}
+.total-box{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  background:var(--ac-soft);
+  padding:7px 14px;
+  border-radius:10px;
+}
+.total-label{font-size:.76rem;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.total-val{font-size:1.15rem;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
+.btn-group{display:flex;gap:8px;align-items:center}
+
+button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:9px 16px;
+  border:0;
+  border-radius:9px;
+  background:var(--ac);
+  color:var(--act);
+  font:inherit;
+  font-size:.86rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .15s, opacity .15s, border-color .15s;
+}
+button:hover{background:var(--ac-hover)}
+button.ghost{
+  background:transparent;
+  color:var(--tx);
+  border:1px solid var(--bd-strong);
+  padding:7px 12px;
+  font-size:.82rem;
+}
+button.ghost:hover{background:var(--hover)}
+button.sm{
+  background:transparent;
+  color:var(--ac);
+  border:1px solid var(--ac);
+  padding:5px 10px;
+  font-size:.78rem;
+  border-radius:7px;
+}
+button.sm:hover{background:var(--ac-soft)}
+button.sm.danger{color:var(--danger);border-color:var(--danger)}
+button.sm.danger:hover{background:var(--danger-soft)}
+
+/* Popup Autocomplete */
+.popup-list{
+  display:none;
+  position:absolute;
+  top:calc(100% + 5px);
+  left:0;
+  right:0;
+  background:var(--card);
+  border:1px solid var(--bd-strong);
+  border-radius:10px;
+  box-shadow:0 14px 32px rgba(15,23,42,.18);
+  max-height:260px;
+  overflow-y:auto;
+  z-index:999;
+}
+.popup-list.open{display:block}
+.popup-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:8px 11px;
+  cursor:pointer;
+  border-bottom:1px solid var(--bd);
+  font-size:.86rem;
+}
+.popup-item:last-child{border-bottom:0}
+.popup-item:hover{background:var(--hover)}
+.popup-item.active{background:var(--active-item)}
+.popup-name{font-weight:600;color:var(--tx)}
+.popup-meta{font-size:.74rem;color:var(--mu)}
+.popup-code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--ac);
+  background:var(--ac-soft);
+  padding:2px 7px;
+  border-radius:6px;
+  white-space:nowrap;
+}
+.popup-empty{padding:9px 11px;font-size:.8rem;color:var(--mu)}
+
+/* Table */
+.tw{overflow-x:auto}
+table.l{width:100%;border-collapse:collapse;font-size:.84rem}
+.l th{
+  padding:9px 8px;
+  border-bottom:1px solid var(--bd-strong);
+  text-align:left;
+  white-space:nowrap;
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--mu);
+  font-weight:700;
+}
+.l td{
+  padding:9px 8px;
+  border-bottom:1px solid var(--bd);
+  text-align:left;
+  white-space:nowrap;
+}
+.l tbody tr:hover{background:var(--hover)}
+.n{text-align:right!important;font-variant-numeric:tabular-nums}
+.sum-chip{
+  font-size:.8rem;
+  font-weight:700;
+  color:var(--tx);
+  background:var(--bg);
+  border:1px solid var(--bd);
+  padding:4px 10px;
+  border-radius:8px;
+}
+
+/* Settings Modal */
+.modal-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.55);
+  backdrop-filter:blur(2px);
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal-box{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  width:min(480px,100%);
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+  overflow:hidden;
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 18px;
+  border-bottom:1px solid var(--bd);
+}
+.modal-head strong{font-size:.95rem}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.inline-input{display:flex;gap:6px;align-items:center}
+.inline-input input{flex:1}
+.modal-sep{border:0;border-top:1px solid var(--bd);margin:4px 0}
+.chk-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--tx);cursor:pointer;user-select:none}
+.chk-row input[type="checkbox"]{width:auto;margin:0;accent-color:var(--ac);cursor:pointer}
+.drive-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Toast */
+.toast{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  background:var(--tx);
+  color:var(--card);
+  padding:9px 14px;
+  border-radius:10px;
+  font-size:.82rem;
+  font-weight:600;
+  box-shadow:0 10px 24px rgba(0,0,0,.2);
+  opacity:0;
+  transform:translateY(8px);
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+  z-index:3000;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:var(--danger);color:#fff}
+
+/* Voucher Print Layout (Strictly 1 A4 Page, 2 Fixed Copies) */
+#voucher{display:none}
+.page{
+  width:194mm;
+  height:282mm;
+  margin:0 auto;
+  font-family:Verdana,"Noto Sans Bengali",sans-serif;
+  font-size:10.5px;
+  line-height:1.35;
+  color:#000;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  page-break-inside:avoid;
+  break-inside:avoid;
+}
+.copy{
+  height:140mm;
+  padding:4mm 4mm 5mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.copy+.copy{border-top:1px dashed #000}
+.copy-top{flex:0 0 auto}
+.cl{text-align:right;font-style:italic;font-size:10px;line-height:1.2}
+.org{text-align:center;font-weight:700;font-size:17px;margin-top:1px;line-height:1.2}
+.br{text-align:center;font-weight:700;font-size:12px;margin-top:2px;line-height:1.2}
+.mr{text-align:center;font-weight:700;font-size:13.5px;text-decoration:underline;margin:4px 0 6px;line-height:1.2}
+.sd{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
+.ln{border-bottom:1px dotted #000;padding:2.5px 0;min-height:16px}
+.ln2{display:flex}.ln2 span{flex:1}
+table.p{border-collapse:collapse;width:85mm;margin-top:6px}
+.p th,.p td{border:1px solid #000;padding:3px 6px;font-size:10.5px;color:#000;line-height:1.25}
+.p th{text-align:center}.p td.a{text-align:right}.p td.t{text-align:right;font-weight:700}
+.sg{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  padding-top:4mm;
+  margin-top:auto;
+  font-size:11px;
+}
+.sg-col{text-align:center;width:52mm}
+.sg-col:last-child{width:65mm}
+.sg-line{border-top:1px solid #000;padding-top:3px}
+
+@media print{
+  @page{size:A4 portrait;margin:6mm}
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  main>*:not(#voucher),.modal-backdrop,.toast{display:none!important}
+  #voucher{display:block!important;margin:0!important;padding:0!important}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <h1>Money Receipt</h1>
+  </div>
+  <div class="top-right">
+    <span class="branch-pill" id="branchBadge">Branch</span>
+    <button type="button" class="ghost" id="openSettingsBtn">&#9881; Settings</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">New Entry</h2>
+  </div>
+  <div class="grid grid-2">
+    <div class="field">
+      <label for="name">Member Name</label>
+      <input id="name" autocomplete="off" placeholder="Type 3+ letters">
+      <div class="popup-list" id="namePopup"></div>
+    </div>
+    <div class="field">
+      <label for="code">Member Code</label>
+      <input id="code" inputmode="numeric" autocomplete="off" placeholder="Code">
+      <div class="popup-list" id="codePopup"></div>
+    </div>
+  </div>
+  <div class="grid grid-2-eq">
+    <div class="field">
+      <label for="mobile">Mobile</label>
+      <input id="mobile" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX">
+    </div>
+    <div class="field">
+      <label for="samity">Samity</label>
+      <input id="samity" autocomplete="off" placeholder="Samity name">
+    </div>
+  </div>
+  <div class="grid grid-4">
+    <div class="field"><label for="gs">G.S</label><input id="gs" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="ws">W.S</label><input id="ws" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="lt">LTDS</label><input id="lt" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="in">Installment</label><input id="in" type="number" min="0" placeholder="0"></div>
+  </div>
+
+  <div class="form-footer">
+    <div class="total-box">
+      <span class="total-label">Total</span>
+      <span class="total-val" id="liveTotal">0</span>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="ghost" id="clearFormBtn">Clear</button>
+      <button type="button" id="save">Save</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Vouchers</h2>
+    <div class="btn-group">
+      <span class="sum-chip" id="listSummary">Total: 0</span>
+      <button type="button" class="sm" id="exp">Export CSV</button>
+    </div>
+  </div>
+  <div class="tw">
+    <table class="l">
+      <thead>
+        <tr>
+          <th>Serial</th>
+          <th>Date</th>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Mobile</th>
+          <th>Samity</th>
+          <th class="n">G.S</th>
+          <th class="n">W.S</th>
+          <th class="n">LTDS</th>
+          <th class="n">Inst.</th>
+          <th class="n">Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</section>
+
+<div id="voucher"></div>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>Settings</strong>
+      <button type="button" class="ghost" id="closeSettingsBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="org">Organization</label>
+        <input id="org" placeholder="Organization name">
+      </div>
+      <div class="field">
+        <label for="branch">Branch Code &amp; Name</label>
+        <div class="inline-input">
+          <input id="branch" placeholder="Auto from Omni login">
+          <button type="button" class="sm" id="syncBranchBtn" title="Sync from Omni">&#8635;</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="omniUrl">Omni Server URL</label>
+        <input id="omniUrl" placeholder="http://202.84.37.187:2121">
+      </div>
+      <hr class="modal-sep">
+      <div class="field">
+        <label for="gasUrl">Google Drive Sync (Apps Script Web App URL)</label>
+        <input id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <label class="chk-row">
+        <input type="checkbox" id="gasAuto">
+        <span>Auto-save to Google Drive on Save / Delete</span>
+      </label>
+      <div class="drive-actions">
+        <button type="button" class="sm" id="testDriveBtn">Test</button>
+        <button type="button" class="sm" id="backupDriveBtn">Backup Now</button>
+        <button type="button" class="sm" id="restoreDriveBtn">Restore from Drive</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KEY="money_receipt_v2";
+var DEFAULT_OMNI="http://202.84.37.187:2121";
+var db={settings:{org:"Rural Reconstruction Foundation",branch:"",omniUrl:DEFAULT_OMNI,gasUrl:"",gasAuto:true},vouchers:[],members:{},groups:{},branchMap:{}};
+try{var s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s));}catch(e){}
+if(!db.settings)db.settings={};
+if(!db.settings.org)db.settings.org="Rural Reconstruction Foundation";
+if(!db.settings.omniUrl)db.settings.omniUrl=DEFAULT_OMNI;
+if(!db.members)db.members={};
+if(!db.groups)db.groups={};
+if(!db.branchMap)db.branchMap={};
+if(db.settings.branch==="161503-Ranihati  Branch" && !db.settings.branchFromOmni){
+  db.settings.branch="";
+}
+
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t??"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtVoucherDate(d){
+  var p=String(d||"").split("-");
+  return p.length===3?(p[2]+"-"+(MONTHS[parseInt(p[1],10)-1]||p[1])+"-"+p[0]):d;
+}
+function fmtShort(d){var p=String(d||"").split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):d;}
+
+var toastTimer=null;
+function showToast(msg,isErr){
+  var el=$("toast");
+  if(!el)return;
+  el.textContent=msg;
+  el.className="toast show"+(isErr?" err":"");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.className="toast";},2400);
+}
+
+function updateBranchBadge(){
+  var b=($("branch").value||"").trim();
+  $("branchBadge").textContent=b||"Branch not synced";
+}
+
+/* Live Total Calculation */
+function numVal(id){return Math.max(0,parseFloat($(id).value)||0);}
+function updateLiveTotal(){
+  var total=numVal("gs")+numVal("ws")+numVal("lt")+numVal("in");
+  $("liveTotal").textContent=total.toLocaleString("en-US");
+}
+["gs","ws","lt","in"].forEach(function(id){
+  $(id).addEventListener("input",updateLiveTotal);
+});
+
+/* Settings Modal */
+$("openSettingsBtn").addEventListener("click",function(){$("settingsModal").classList.add("open");});
+$("closeSettingsBtn").addEventListener("click",function(){$("settingsModal").classList.remove("open");});
+$("settingsModal").addEventListener("click",function(e){
+  if(e.target===$("settingsModal"))$("settingsModal").classList.remove("open");
+});
+
+$("org").value=db.settings.org||"";
+$("branch").value=db.settings.branch||"";
+$("omniUrl").value=db.settings.omniUrl||DEFAULT_OMNI;
+$("gasUrl").value=db.settings.gasUrl||"";
+$("gasAuto").checked=db.settings.gasAuto!==false;
+updateBranchBadge();
+
+$("org").addEventListener("input",function(){db.settings.org=this.value.trim();persist();});
+$("omniUrl").addEventListener("input",function(){db.settings.omniUrl=this.value.trim();persist();});
+$("gasUrl").addEventListener("input",function(){db.settings.gasUrl=this.value.trim();persist();});
+$("gasAuto").addEventListener("change",function(){db.settings.gasAuto=this.checked;persist();});
+
+/* Google Drive (Apps Script) Auto-Save & Backup/Restore */
+function getGasUrl(){return (db.settings.gasUrl||"").trim();}
+
+function drivePost(payload){
+  var url=getGasUrl();
+  if(!url)return Promise.reject(new Error("Apps Script URL not set"));
+  return fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  }).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(res){
+    if(!res || !res.ok)throw new Error((res && res.error)||"Drive sync failed");
+    return res;
+  });
+}
+
+function driveGet(action){
+  var url=getGasUrl();
+  if(!url)return Promise.reject(new Error("Apps Script URL not set"));
+  var sep=url.indexOf("?")>=0?"&":"?";
+  return fetch(url+sep+"action="+encodeURIComponent(action)).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(res){
+    if(!res || !res.ok)throw new Error((res && res.error)||"Drive request failed");
+    return res;
+  });
+}
+
+$("testDriveBtn").addEventListener("click",function(){
+  if(!getGasUrl()){showToast("Enter Apps Script URL first",true);return;}
+  showToast("Testing Drive connection...");
+  driveGet("ping").then(function(res){
+    showToast("Connected: "+(res.sheetName||"Google Sheet")+" ("+(res.voucherCount||0)+" rows)");
+  }).catch(function(err){
+    showToast("Drive error: "+err.message,true);
+  });
+});
+
+$("backupDriveBtn").addEventListener("click",function(){
+  if(!getGasUrl()){showToast("Enter Apps Script URL first",true);return;}
+  showToast("Backing up to Google Drive...");
+  drivePost({action:"backup",db:db}).then(function(res){
+    showToast("Backup complete ("+(res.count||0)+" vouchers)");
+  }).catch(function(err){
+    showToast("Backup failed: "+err.message,true);
+  });
+});
+
+$("restoreDriveBtn").addEventListener("click",function(){
+  if(!getGasUrl()){showToast("Enter Apps Script URL first",true);return;}
+  if(!confirm("Restore data from Google Drive? Current local data will be replaced."))return;
+  showToast("Restoring from Google Drive...");
+  driveGet("restore").then(function(res){
+    if(!res.data)throw new Error("Empty backup");
+    var keepGasUrl=getGasUrl();
+    var keepGasAuto=$("gasAuto").checked;
+    db=Object.assign({settings:{},vouchers:[],members:{},groups:{},branchMap:{}},res.data);
+    db.settings=Object.assign({org:"Rural Reconstruction Foundation",branch:"",omniUrl:DEFAULT_OMNI},db.settings||{});
+    if(!db.settings.gasUrl)db.settings.gasUrl=keepGasUrl;
+    db.settings.gasAuto=keepGasAuto;
+    persist();
+    $("org").value=db.settings.org||"";
+    $("branch").value=db.settings.branch||"";
+    $("omniUrl").value=db.settings.omniUrl||DEFAULT_OMNI;
+    $("gasUrl").value=db.settings.gasUrl||"";
+    $("gasAuto").checked=db.settings.gasAuto!==false;
+    updateBranchBadge();
+    render();
+    showToast("Restored ("+(db.vouchers.length)+" vouchers)");
+  }).catch(function(err){
+    showToast("Restore failed: "+err.message,true);
+  });
+});
+$("branch").addEventListener("input",function(){
+  var val=this.value.trim();
+  db.settings.branch=val;
+  db.settings.branchFromOmni=true;
+  var m=val.match(/^(\d{4,8})\s*[-:]\s*(.+)$/);
+  if(m){db.settings.branchCode=m[1];db.branchMap[m[1]]=val;}
+  persist();
+  updateBranchBadge();
+});
+
+/* Number to Words */
+function numberToWords(num){
+  var n=Number(num)||0;
+  if(n<=0)return "Zero Taka Only";
+  var ones=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  var tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  function below1000(x){
+    var out="";
+    if(x>=100){out+=ones[Math.floor(x/100)]+" Hundred ";x%=100;}
+    if(x>=20){out+=tens[Math.floor(x/10)]+" ";x%=10;}
+    if(x>0){out+=ones[x]+" ";}
+    return out.trim();
+  }
+  function convertInt(x){
+    if(x===0)return "Zero";
+    var parts=[];
+    var crore=Math.floor(x/10000000);x%=10000000;
+    var lakh=Math.floor(x/100000);x%=100000;
+    var thousand=Math.floor(x/1000);x%=1000;
+    if(crore)parts.push(below1000(crore)+" Crore");
+    if(lakh)parts.push(below1000(lakh)+" Lakh");
+    if(thousand)parts.push(below1000(thousand)+" Thousand");
+    if(x)parts.push(below1000(x));
+    return parts.join(" ");
+  }
+  var whole=Math.floor(n);
+  var paisa=Math.round((n-whole)*100);
+  var res=convertInt(whole)+" Taka";
+  if(paisa>0)res+=" and "+convertInt(paisa)+" Paisa";
+  return res+" Only";
+}
+
+/* Silent Sync Bridge */
+var bridgeReady=false;
+var pending={};
+var reqCounter=0;
+
+window.addEventListener("message",function(e){
+  if(e.source!==window || !e.data)return;
+  if(e.data.type==="MR_OMNI_PONG"){bridgeReady=true;return;}
+  if(e.data.type==="MR_OMNI_RESULT" || e.data.type==="MR_OMNI_GROUP_RESULT" || e.data.type==="MR_OMNI_BRANCH_RESULT"){
+    var cb=pending[e.data.reqId];
+    if(cb){delete pending[e.data.reqId];cb(e.data);}
+  }
+});
+window.postMessage({type:"MR_OMNI_PING"},"*");
+
+function sendBridge(type,payload,timeoutMs){
+  return new Promise(function(resolve,reject){
+    if(!bridgeReady)window.postMessage({type:"MR_OMNI_PING"},"*");
+    var reqId=++reqCounter;
+    var timer=setTimeout(function(){
+      if(pending[reqId]){delete pending[reqId];reject(new Error("Omni sync unavailable"));}
+    },timeoutMs||4500);
+    pending[reqId]=function(res){clearTimeout(timer);resolve(res);};
+    window.postMessage(Object.assign({
+      type:type,reqId:reqId,omniUrl:db.settings.omniUrl||DEFAULT_OMNI
+    },payload||{}),"*");
+  });
+}
+
+function syncBranchFromOmni(silent){
+  if(!silent)$("branchBadge").textContent="Syncing...";
+  sendBridge("MR_OMNI_BRANCH",{},4000).then(function(res){
+    if(res && res.ok && (res.fullBranch || res.branchCode)){
+      var bCode=res.branchCode||"";
+      var detected=(res.fullBranch||bCode).trim();
+      if(bCode && res.branchName && !/^\d+$/.test(res.branchName)){
+        db.branchMap[bCode]=detected;
+      }else if(bCode && /^\d+$/.test(detected) && db.branchMap[bCode]){
+        detected=db.branchMap[bCode];
+      }
+      var current=($("branch").value||"").trim();
+      var codeChanged=bCode && current && current.indexOf(bCode)!==0;
+      if(!current || codeChanged || detected.length>=current.length){
+        $("branch").value=detected;
+        db.settings.branch=detected;
+        db.settings.branchCode=bCode;
+        db.settings.branchFromOmni=true;
+        persist();
+      }
+      updateBranchBadge();
+      if(!silent)showToast("Branch synced");
+    }else{
+      updateBranchBadge();
+      if(!silent)showToast("Omni login not detected",true);
+    }
+  }).catch(function(){updateBranchBadge();});
+}
+
+$("syncBranchBtn").addEventListener("click",function(){syncBranchFromOmni(false);});
+setTimeout(function(){syncBranchFromOmni(true);},350);
+
+function searchOmni(query,mode){
+  return sendBridge("MR_OMNI_SEARCH",{query:query,mode:mode},4500).then(function(res){
+    if(res && res.ok){
+      if(res.branchCode){
+        var cur=($("branch").value||"").trim();
+        if(!cur || cur.indexOf(res.branchCode)!==0)syncBranchFromOmni(true);
+      }
+      return res.items||[];
+    }
+    throw new Error((res && res.error)||"Search failed");
+  });
+}
+
+function lookupSamityByGroup(groupNo){
+  var g=String(groupNo||"").trim();
+  if(!g)return Promise.resolve("");
+  if(db.groups[g] && db.groups[g].samityName)return Promise.resolve(db.groups[g].samityName);
+  return sendBridge("MR_OMNI_GROUP",{groupNo:g},4000).then(function(res){
+    if(res && res.ok && res.info && res.info.samityName){
+      db.groups[g]=res.info;persist();return res.info.samityName;
+    }
+    return "";
+  }).catch(function(){return "";});
+}
+
+function getLocalMembers(){
+  var out=[];
+  Object.keys(db.members||{}).forEach(function(code){
+    var m=db.members[code]||{};
+    if(!m.name || m.name==="-")return;
+    out.push({
+      code:String(code),name:String(m.name),
+      gs:m.gs??"",ws:m.ws??"",lt:m.lt??"","in":m["in"]??"",
+      addr:m.addr||"",mobile:m.mobile||"",group:m.group||"",samity:m.samity||""
+    });
+  });
+  return out;
+}
+
+/* Smart Relevance Ranking: exact word > word prefix > multi-word prefix > substring */
+function scoreMatch(item,rawQuery,mode){
+  var q=rawQuery.trim().toLowerCase();
+  var name=String(item.name||"").toLowerCase();
+  var code=String(item.code||"").toLowerCase();
+
+  if(mode==="code"){
+    if(code===q)return 100;
+    if(code.startsWith(q))return 90;
+    if(code.includes(q))return 70;
+  }
+
+  if(name===q)return 100;
+  var tokens=name.split(/[\s.\-_(),]+/).filter(Boolean);
+  var qParts=q.split(/[\s.\-_(),]+/).filter(Boolean);
+
+  if(qParts.length===1){
+    var w=qParts[0];
+    if(tokens.some(function(t){return t===w;}))return 95;
+    if(tokens.some(function(t){return t.startsWith(w);}))return 85;
+    if(name.includes(w))return 50;
+  }else if(qParts.length>1){
+    var allExact=qParts.every(function(qp){return tokens.some(function(t){return t===qp;});});
+    if(allExact)return 95;
+    var allPrefix=qParts.every(function(qp){return tokens.some(function(t){return t.startsWith(qp);});});
+    if(allPrefix)return 85;
+    if(name.includes(q))return 75;
+    var allSub=qParts.every(function(qp){return name.includes(qp);});
+    if(allSub)return 55;
+  }
+
+  if(code.includes(q))return 40;
+  return 0;
+}
+
+function rankResults(items,rawQuery,mode){
+  var q=rawQuery.trim().toLowerCase();
+  return items.slice().sort(function(a,b){
+    var sa=scoreMatch(a,rawQuery,mode);
+    var sb=scoreMatch(b,rawQuery,mode);
+    if(sb!==sa)return sb-sa;
+    var ia=String(a.name||"").toLowerCase().indexOf(q);
+    var ib=String(b.name||"").toLowerCase().indexOf(q);
+    if(ia>=0 && ib>=0 && ia!==ib)return ia-ib;
+    return String(a.name||"").localeCompare(String(b.name||""));
+  });
+}
+
+function closeAllPopups(){
+  $("codePopup").classList.remove("open");
+  $("namePopup").classList.remove("open");
+}
+
+function applyMember(m){
+  if(!m)return;
+  closeAllPopups();
+  if(m.code)$("code").value=m.code;
+  if(m.name)$("name").value=m.name;
+  $("mobile").value=m.mobile||"";
+  $("samity").value=m.samity||"";
+  if(m.gs!=="")$("gs").value=m.gs;
+  if(m.ws!=="")$("ws").value=m.ws;
+  if(m.lt!=="")$("lt").value=m.lt;
+  if(m["in"]!=="")$("in").value=m["in"];
+  updateLiveTotal();
+
+  if(!m.samity && m.group){
+    var pickedCode=m.code;
+    lookupSamityByGroup(m.group).then(function(samityName){
+      if(samityName && $("code").value.trim()===String(pickedCode)){
+        $("samity").value=samityName;
+        db.members[pickedCode]=Object.assign(db.members[pickedCode]||{},{samity:samityName});
+        persist();
+      }
+    });
+  }
+}
+
+function attachLookup(inputEl,popupEl,mode){
+  var activeIdx=-1,matches=[],debounceTimer=null,seq=0;
+
+  function closePopup(){popupEl.classList.remove("open");activeIdx=-1;}
+
+  function drawList(items,note){
+    matches=items;
+    if(!matches.length){
+      if(!note){closePopup();return;}
+      popupEl.innerHTML='<div class="popup-empty">'+esc(note)+'</div>';
+      popupEl.classList.add("open");
+      return;
+    }
+    activeIdx=0;
+    popupEl.innerHTML=matches.map(function(item,idx){
+      var meta=[];
+      if(item.mobile)meta.push(item.mobile);
+      if(item.samity)meta.push(item.samity);
+      else if(item.addr)meta.push(item.addr);
+      return '<div class="popup-item'+(idx===0?' active':'')+'" data-idx="'+idx+'">'
+        +'<div><div class="popup-name">'+esc(item.name)+'</div>'
+        +(meta.length?'<div class="popup-meta">'+esc(meta.join(" • "))+'</div>':'')+'</div>'
+        +'<span class="popup-code">#'+esc(item.code)+'</span></div>';
+    }).join("")+(note?'<div class="popup-empty" style="padding:6px 11px;font-size:.74rem">'+esc(note)+'</div>':'');
+    popupEl.classList.add("open");
+
+    popupEl.querySelectorAll(".popup-item").forEach(function(el){
+      el.addEventListener("mousedown",function(e){
+        e.preventDefault();
+        var item=matches[Number(el.getAttribute("data-idx"))];
+        if(item){
+          db.members[item.code]=Object.assign(db.members[item.code]||{},{
+            name:item.name,addr:item.addr||"",mobile:item.mobile||"",group:item.group||"",samity:item.samity||""
+          });
+          persist();
+          applyMember(item);
+          closePopup();
+        }
+      });
+    });
+  }
+
+  function runSearch(){
+    clearTimeout(debounceTimer);
+    var raw=inputEl.value.trim();
+
+    // Do NOT open on empty click or fewer than 3 characters
+    if(raw.length<3){
+      closePopup();
+      return;
+    }
+
+    var locals=rankResults(
+      getLocalMembers().filter(function(item){return scoreMatch(item,raw,mode)>0;}),
+      raw,
+      mode
+    ).slice(0,15);
+
+    drawList(locals,"Searching...");
+    var currentSeq=++seq;
+
+    debounceTimer=setTimeout(function(){
+      searchOmni(raw,mode).then(function(remote){
+        if(currentSeq!==seq)return;
+        var seen=new Set(),merged=[];
+        remote.forEach(function(r){
+          seen.add(r.code);
+          var cached=db.members[r.code]||{};
+          var cachedSamity=cached.samity||(r.group && db.groups[r.group] && db.groups[r.group].samityName)||"";
+          db.members[r.code]=Object.assign(cached,{
+            name:r.name,
+            addr:r.addr||cached.addr||"",
+            mobile:r.mobile||cached.mobile||"",
+            group:r.group||cached.group||"",
+            samity:cachedSamity
+          });
+          merged.push({
+            code:r.code,name:r.name,addr:r.addr,mobile:r.mobile,group:r.group,samity:cachedSamity,
+            gs:cached.gs??"",ws:cached.ws??"",lt:cached.lt??"","in":cached["in"]??""
+          });
+        });
+        locals.forEach(function(l){if(!seen.has(l.code)){seen.add(l.code);merged.push(l);}});
+        if(remote.length)persist();
+        var ranked=rankResults(merged,raw,mode).slice(0,15);
+        drawList(ranked,ranked.length?"":"No match found");
+      }).catch(function(err){
+        if(currentSeq!==seq)return;
+        drawList(locals,locals.length?"":err.message);
+      });
+    },260);
+  }
+
+  inputEl.addEventListener("input",function(){
+    if(mode==="code"){
+      var exact=db.members[this.value.trim()];
+      if(exact){
+        applyMember({
+          code:this.value.trim(),name:exact.name,mobile:exact.mobile||"",
+          samity:exact.samity||"",group:exact.group||"",
+          gs:exact.gs,ws:exact.ws,lt:exact.lt,"in":exact["in"]
+        });
+      }
+    }
+    runSearch();
+  });
+
+  // Do not re-open popup on Tab/focus; only open when user types or presses ArrowDown
+
+  inputEl.addEventListener("keydown",function(e){
+    if(e.key==="Tab"){
+      clearTimeout(debounceTimer);
+      seq++;
+      closePopup();
+      return;
+    }
+    if(!popupEl.classList.contains("open")){
+      if(e.key==="ArrowDown" && inputEl.value.trim().length>=3)runSearch();
+      return;
+    }
+    var items=popupEl.querySelectorAll(".popup-item");
+    if(!items.length)return;
+    if(e.key==="ArrowDown"){e.preventDefault();activeIdx=(activeIdx+1)%items.length;}
+    else if(e.key==="ArrowUp"){e.preventDefault();activeIdx=(activeIdx-1+items.length)%items.length;}
+    else if(e.key==="Enter"){
+      if(activeIdx>=0 && matches[activeIdx]){
+        e.preventDefault();
+        var picked=matches[activeIdx];
+        db.members[picked.code]=Object.assign(db.members[picked.code]||{},{
+          name:picked.name,addr:picked.addr||"",mobile:picked.mobile||"",group:picked.group||"",samity:picked.samity||""
+        });
+        persist();applyMember(picked);closePopup();
+      }
+      return;
+    }else if(e.key==="Escape"){closePopup();return;}
+    items.forEach(function(el,i){
+      el.classList.toggle("active",i===activeIdx);
+      if(i===activeIdx)el.scrollIntoView({block:"nearest"});
+    });
+  });
+
+  inputEl.addEventListener("blur",function(){setTimeout(closePopup,160);});
+}
+
+attachLookup($("code"),$("codePopup"),"code");
+attachLookup($("name"),$("namePopup"),"name");
+
+function clearForm(){
+  ["code","name","mobile","samity","gs","ws","lt","in"].forEach(function(i){$(i).value="";});
+  updateLiveTotal();
+}
+$("clearFormBtn").addEventListener("click",clearForm);
+
+/* Save ONLY (no auto-print; user clicks PDF button in table when ready) */
+$("save").addEventListener("click",function(){
+  var code=$("code").value.trim(),name=$("name").value.trim();
+  var mobile=$("mobile").value.trim(),samity=$("samity").value.trim();
+  if(!code||!name){showToast("Enter Code and Name",true);return;}
+  var a={gs:numVal("gs"),ws:numVal("ws"),lt:numVal("lt"),"in":numVal("in")};
+  db.members[code]=Object.assign(db.members[code]||{},{name:name,mobile:mobile,samity:samity,gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"]});
+  var d=today();
+  var n=db.vouchers.filter(function(v){return v.date===d}).length+1;
+  var v={
+    serial:String(n).padStart(2,"0"),date:d,code:code,name:name,
+    mobile:mobile,samity:samity,branch:($("branch").value||"").trim(),
+    gs:a.gs,ws:a.ws,lt:a.lt,"in":a["in"]
+  };
+  db.vouchers.push(v);persist();
+  clearForm();
+  render();
+  if(getGasUrl() && db.settings.gasAuto!==false){
+    showToast("Saved (#"+v.serial+") — Syncing to Drive...");
+    drivePost({action:"save_voucher",voucher:v,db:db}).then(function(){
+      showToast("Saved & synced to Drive (#"+v.serial+")");
+    }).catch(function(){
+      showToast("Saved locally (Drive sync failed)",true);
+    });
+  }else{
+    showToast("Saved (#"+v.serial+") — Click PDF to print");
+  }
+});
+
+function formatMemberLine(v){
+  var parts=[esc(v.code)+"_"+esc(v.name)];
+  if(v.mobile)parts.push("("+esc(v.mobile)+")");
+  if(v.samity)parts.push("(Samity: "+esc(v.samity)+")");
+  return parts.join(" ");
+}
+
+function copy(v,label){
+  var t=v.gs+v.ws+v.lt+v["in"];
+  var branchText=(v.branch||db.settings.branch||"").trim();
+  var products=[
+    {name:"General Savings",val:v.gs},
+    {name:"Willing Savings",val:v.ws},
+    {name:"LTDS",val:v.lt},
+    {name:"Installment",val:v["in"]}
+  ];
+  var nonZero=products.filter(function(p){return p.val>0});
+  var rowsToShow=nonZero.length?nonZero:products;
+  var rowsHtml=rowsToShow.map(function(p){
+    return '<tr><td>'+p.name+'</td><td class="a">'+p.val+'</td></tr>';
+  }).join("");
+
+  return '<div class="copy">'
+    +'<div class="copy-top">'
+      +'<div class="cl">'+label+'</div>'
+      +'<div class="org">'+esc(db.settings.org)+'</div>'
+      +'<div class="br">Branch Code &amp; Name : '+esc(branchText)+'</div>'
+      +'<div class="mr">Money Receipt</div>'
+      +'<div class="sd"><span>Serial No: '+v.serial+'</span><span>Date: '+fmtVoucherDate(v.date)+'</span></div>'
+      +'<div class="ln">Received with thanks from: '+formatMemberLine(v)+'</div>'
+      +'<div class="ln">a sum of taka : '+t+'</div>'
+      +'<div class="ln">(In word) : '+esc(numberToWords(t))+'</div>'
+      +'<div class="ln">By Cash /BEFTN/RTGS/Online/Cheque No.</div>'
+      +'<div class="ln ln2"><span>Date:</span><span>Bank:</span></div>'
+      +'<div class="ln">On Account of:</div>'
+      +'<table class="p"><tr><th>Product Name</th><th>Amount</th></tr>'
+      +rowsHtml
+      +'<tr><td class="t">Total:</td><td class="t">'+t+'</td></tr></table>'
+    +'</div>'
+    +'<div class="sg">'
+      +'<div class="sg-col"><div class="sg-line">Paid By</div></div>'
+      +'<div class="sg-col"><div class="sg-line">Receiver\u2019s Signature &amp; Seal</div></div>'
+    +'</div>'
+  +'</div>';
+}
+
+function printV(v){
+  $("voucher").innerHTML='<div class="page">'+copy(v,"Office Copy")+copy(v,"Customer Copy")+'</div>';
+  document.title="Money-Receipt-"+v.date+"-"+v.serial+"-"+v.code;
+  setTimeout(function(){window.print();},150);
+}
+
+function render(){
+  var h="";
+  var grandTotal=0;
+  db.vouchers.slice().reverse().forEach(function(v,i){
+    var idx=db.vouchers.length-1-i;
+    var rowTotal=(v.gs||0)+(v.ws||0)+(v.lt||0)+(v["in"]||0);
+    grandTotal+=rowTotal;
+    h+='<tr><td>'+v.serial+'</td><td>'+fmtShort(v.date)+'</td><td>'+esc(v.code)+'</td><td>'+esc(v.name)+'</td>'
+      +'<td>'+esc(v.mobile||"")+'</td><td>'+esc(v.samity||"")+'</td>'
+      +'<td class="n">'+v.gs+'</td><td class="n">'+v.ws+'</td><td class="n">'+v.lt+'</td><td class="n">'+v["in"]+'</td>'
+      +'<td class="n"><strong>'+rowTotal+'</strong></td>'
+      +'<td><button type="button" class="sm" data-p="'+idx+'">PDF</button> <button type="button" class="sm danger" data-x="'+idx+'">Delete</button></td></tr>';
+  });
+  $("list").innerHTML=h||'<tr><td colspan="12" style="color:var(--mu);text-align:center;padding:18px">No vouchers yet</td></tr>';
+  $("listSummary").textContent="Total: "+grandTotal.toLocaleString("en-US");
+}
+
+$("list").addEventListener("click",function(e){
+  var p=e.target.getAttribute("data-p"),x=e.target.getAttribute("data-x");
+  if(p!==null)printV(db.vouchers[+p]);
+  if(x!==null&&confirm("Delete this voucher?")){
+    var deletedVoucher=db.vouchers.splice(+x,1)[0];
+    persist();render();
+    if(getGasUrl() && db.settings.gasAuto!==false){
+      drivePost({action:"delete_voucher",voucher:deletedVoucher,db:db}).then(function(){
+        showToast("Deleted & logged to DeletedVouchers");
+      }).catch(function(){});
+    }
+  }
+});
+
+$("exp").addEventListener("click",function(){
+  var rows=[["Serial","Date","Branch","Member Code","Name","Mobile","Samity","General Savings","Willing Savings","LTDS","Installment","Total"]];
+  db.vouchers.forEach(function(v){
+    rows.push([v.serial,fmtVoucherDate(v.date),v.branch||db.settings.branch||"",v.code,v.name,v.mobile||"",v.samity||"",v.gs,v.ws,v.lt,v["in"],v.gs+v.ws+v.lt+v["in"]]);
+  });
+  var csv="\uFEFF"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="money-receipts-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();
+});
+
+updateLiveTotal();
+render();
+})();
+</script>
+</body>
+</html>
