@@ -1980,8 +1980,12 @@ function monthBoundsDmy(ym){
   var y=p[0],m=p[1];
   var lastDay=new Date(y,m,0).getDate();
   var mm=String(m).padStart(2,"0");
+  // FromDate is ALWAYS 19 months before activeDate
+  var ap=(activeDate||today()).split("-").map(Number);
+  var fromDt=new Date(ap[0], (ap[1]-1)-19, ap[2]);
+  var fd=String(fromDt.getDate()).padStart(2,"0")+"/"+String(fromDt.getMonth()+1).padStart(2,"0")+"/"+fromDt.getFullYear();
   return {
-    fromDate:"01/"+mm+"/"+y,
+    fromDate:fd,
     toDate:String(lastDay).padStart(2,"0")+"/"+mm+"/"+y,
     label:(MONTHS[m-1]||mm)+" "+y
   };
@@ -2198,7 +2202,7 @@ function parseScheduleRows(rows, fallbackDate){
     if(!row || !row.length)continue;
 
     var rowJoined=row.map(normCell).join(" ").toLowerCase();
-    if(/(grand\s*total|sub\s*total|branch\s*total|samity\s*total|total\s*:)/.test(rowJoined))continue;
+    if(/(grand\s*total|sub\s*total|branch\s*total|samity\s*total|total\s*:)/.test(rowJoined))continue;
 
     var rawSamity=map.samity>=0?normCell(row[map.samity]):"";
     if(rawSamity && !/^total/i.test(rawSamity))lastSamity=rawSamity;
@@ -2314,15 +2318,30 @@ function syncScheduleFromOmni(targetDate, silent){
       throw new Error("Excel parser library not loaded");
     }
     var bytes=base64ToUint8Array(res.base64);
-    var wb=XLSX.read(bytes,{type:"array"});
+    var ct=String(res.contentType||"").toLowerCase();
     var allItems=[];
-    wb.SheetNames.forEach(function(shName){
-      var rows=XLSX.utils.sheet_to_json(wb.Sheets[shName],{header:1,raw:false,defval:""});
-      allItems=allItems.concat(parseScheduleRows(rows,d));
-    });
+    if(ct.indexOf("html")>=0){
+      var htmlTxt=new TextDecoder("utf-8").decode(bytes);
+      var doc=new DOMParser().parseFromString(htmlTxt,"text/html");
+      var rows=[];
+      doc.querySelectorAll("tr").forEach(function(tr){
+        var r=[];
+        tr.querySelectorAll("th,td").forEach(function(td){r.push(normCell(td.textContent));});
+        if(r.length)rows.push(r);
+      });
+      allItems=parseScheduleRows(rows,d);
+    }else{
+      var wb=XLSX.read(bytes,{type:"array"});
+      wb.SheetNames.forEach(function(shName){
+        var rows=XLSX.utils.sheet_to_json(wb.Sheets[shName],{header:1,raw:false,defval:""});
+        allItems=allItems.concat(parseScheduleRows(rows,d));
+      });
+    }
     saveParsedSchedule(allItems,ym,res.branchCode||brCode);
     if(!silent){
-      showToast(allItems.length?("OTR Schedule synced ("+allItems.length+" rows)"):("Schedule synced (0 rows found for "+bounds.label+")"));
+      showToast(allItems.length
+        ?("OTR Schedule synced ("+allItems.length+" rows | From "+bounds.fromDate+")")
+        :("0 rows parsed ("+res.size+" bytes, "+(res.contentType||"unknown")+")"), !allItems.length);
     }
   }).catch(function(err){
     scheduleSyncing=false;
