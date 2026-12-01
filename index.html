@@ -2144,7 +2144,19 @@ function renderOtrAndRemaining(paidCodes){
   }
 }
 
-/* Parse RepayScdCollec Excel/CSV rows flexibly */
+/* Parse RepayScdCollec Excel/CSV rows (handles Omni Account No: 2121/1639574/1 & deduplicates Cartesian join) */
+function extractMemberCodeFromAccount(acc){
+  var s=normCell(acc);
+  if(!s)return "";
+  // Format like 2121/1639574/1 -> middle numeric segment 1639574
+  var parts=s.split("/").map(function(p){return p.trim();}).filter(Boolean);
+  if(parts.length>=2 && /^\d{4,}$/.test(parts[1]))return parts[1];
+  // Fallback: longest 5+ digit number
+  var m=s.match(/\d{5,}/);
+  if(m)return m[0];
+  return cleanCode(s);
+}
+
 function parseScheduleRows(rows, fallbackDate){
   if(!rows || !rows.length)return [];
   var hi=-1,map=null;
@@ -2152,38 +2164,48 @@ function parseScheduleRows(rows, fallbackDate){
 
   for(var i=0;i<scanMax;i++){
     var nc=(rows[i]||[]).map(function(c){return normCell(c).toLowerCase().replace(/[^a-z0-9]/g,"");});
+    var idxAcc=nc.findIndex(function(c){return /^(accountno|accno|loanaccountno|loanacno)$/.test(c);});
     var idxCode=nc.findIndex(function(c){
       return /^(membercode|memberno|customercode|customerno|custno|custid|memcode|loaneecode|memberid|code)$/.test(c);
     });
     var idxInst=nc.findIndex(function(c){
-      return /^(installment|installmentamount|installmentamt|instamt|instamount|recoverable|totalrecoverable|loanrecoverable|scheduleamount|scheduleamt|demand|receivable|dueamount|totaldue|repayamount|emi)$/.test(c)
-        || c.indexOf("installment")>=0 || c.indexOf("recoverable")>=0;
+      return /^(insamount|insamt|installment|installmentamount|installmentamt|instamt|instamount|recoverable|totalrecoverable|loanrecoverable|scheduleamount|scheduleamt|demand|receivable|dueamount|totaldue|repayamount|emi)$/.test(c)
+        || c.indexOf("insamount")>=0 || c.indexOf("installment")>=0 || c.indexOf("recoverable")>=0;
     });
     var idxPrin=nc.findIndex(function(c){return /^(principal|prin|principaldue|prinrecoverable|principalrecoverable)$/.test(c);});
     var idxInt=nc.findIndex(function(c){return /^(interest|int|servicecharge|intdue|interestrecoverable|sc)$/.test(c);});
 
-    if(idxCode>=0 && (idxInst>=0 || idxPrin>=0)){
+    if((idxAcc>=0 || idxCode>=0) && (idxInst>=0 || idxPrin>=0)){
       hi=i;
-      var idxMemberName=nc.findIndex(function(c){return /^(membername|customername|borrowername|loaneename|memname|custname)$/.test(c);});
+      var idxMemberName=nc.findIndex(function(c){
+        return /^(member|membername|customername|borrowername|loaneename|memname|custname)$/.test(c);
+      });
       var idxPlainName=nc.findIndex(function(c){return c==="name";});
       var idxSamity=nc.findIndex(function(c){return /^(samity|samityname|center|centername|groupname|somity|somityname)$/.test(c);});
-      if(idxSamity<0 && idxMemberName>=0 && idxPlainName>=0 && idxPlainName!==idxMemberName)idxSamity=idxPlainName;
-      var idxDate=nc.findIndex(function(c){
-        return /^(collectiondate|scheduledate|installmentdate|repaydate|duedate|meetingdate|trandate|date)$/.test(c)
-          || c.indexOf("date")>=0;
+      // In RepayScdCollec: "Name" is Samity Name and "Member" is Member Name
+      if(idxSamity<0 && idxMemberName>=0 && idxPlainName>=0 && idxPlainName!==idxMemberName){
+        idxSamity=idxPlainName;
+      }
+      var idxInsDate=nc.findIndex(function(c){
+        return /^(insdate|installmentdate|scheduledate|repaydate|duedate|meetingdate)$/.test(c);
       });
+      var idxCollDate=nc.findIndex(function(c){
+        return /^(collectiondate|colldate|trandate|paiddate)$/.test(c);
+      });
+      var idxAnyDate=nc.findIndex(function(c){return c==="date";});
       var idxColl=nc.findIndex(function(c){
-        return /^(collection|collected|recovered|realized|paid|totalcollection|loancollection|collamt|collectionamount)$/.test(c)
-          || (c.indexOf("collect")>=0 && c.indexOf("date")<0);
+        return /^(collection|collected|recovered|realized|paid|totalcollection|loancollection|collamt|collectionamount)$/.test(c);
       });
       var idxMob=nc.findIndex(function(c){return c.indexOf("mobile")>=0 || c.indexOf("phone")>=0;});
 
       map={
+        acc:idxAcc,
         code:idxCode,
         name:idxMemberName>=0?idxMemberName:idxPlainName,
         samity:idxSamity,
         mobile:idxMob,
-        date:idxDate,
+        insDate:idxInsDate>=0?idxInsDate:(idxCollDate>=0?idxCollDate:idxAnyDate),
+        collDate:idxCollDate,
         inst:idxInst,
         prin:idxPrin,
         intr:idxInt,
@@ -2194,8 +2216,12 @@ function parseScheduleRows(rows, fallbackDate){
   }
   if(!map)return [];
 
-  var out=[];
-  var lastSamity="",lastDate=fallbackDate||activeDate;
+  // Deduplicate Cartesian join rows:
+  // 1) Unique scheduled installment per (accountKey, insDate)
+  // 2) Unique Omni collection per (accountKey, collDate)
+  var schedMap={};
+  var collMap={};
+  var lastSamity="",lastInsDate=fallbackDate||activeDate;
 
   for(var r=hi+1;r<rows.length;r++){
     var row=rows[r];
@@ -2207,17 +2233,27 @@ function parseScheduleRows(rows, fallbackDate){
     var rawSamity=map.samity>=0?normCell(row[map.samity]):"";
     if(rawSamity && !/^total/i.test(rawSamity))lastSamity=rawSamity;
 
-    var rawDate=map.date>=0?normCell(row[map.date]):"";
-    if(rawDate){
-      var parsedD=parseAnyDate(rawDate);
-      if(/^\d{4}-\d{2}-\d{2}$/.test(parsedD))lastDate=parsedD;
-    }
-
-    var code=cleanCode(row[map.code]);
+    var accRaw=map.acc>=0?normCell(row[map.acc]):"";
+    var code=map.code>=0?cleanCode(row[map.code]):extractMemberCodeFromAccount(accRaw);
     if(!code || !/\d/.test(code) || /^total/i.test(code))continue;
 
+    var accKey=accRaw||code;
     var name=map.name>=0?normCell(row[map.name]):"";
     if(/^total/i.test(name))continue;
+
+    var rawInsDate=map.insDate>=0?normCell(row[map.insDate]):"";
+    var insDate=lastInsDate;
+    if(rawInsDate){
+      var pd=parseAnyDate(rawInsDate);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(pd)){insDate=pd;lastInsDate=pd;}
+    }
+
+    var rawCollDate=map.collDate>=0?normCell(row[map.collDate]):"";
+    var collDate="";
+    if(rawCollDate){
+      var pc=parseAnyDate(rawCollDate);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(pc))collDate=pc;
+    }
 
     var inst=0;
     if(map.inst>=0){
@@ -2243,16 +2279,48 @@ function parseScheduleRows(rows, fallbackDate){
       });
     }
 
-    out.push({
-      date:lastDate,
-      code:code,
-      name:finalName,
-      samity:finalSamity,
-      mobile:finalMobile,
-      installment:inst,
-      omniCollected:coll
-    });
+    var sk=accKey+"|"+insDate;
+    if(!schedMap[sk]){
+      schedMap[sk]={
+        date:insDate,
+        accountNo:accKey,
+        code:code,
+        name:finalName,
+        samity:finalSamity,
+        mobile:finalMobile,
+        installment:inst,
+        omniCollected:0
+      };
+    }
+
+    if(coll>0){
+      var ck=accKey+"|"+(collDate||insDate);
+      if(!collMap[ck]){
+        collMap[ck]={accountNo:accKey,collDate:collDate||insDate,amount:coll};
+      }
+    }
   }
+
+  // Match deduplicated Omni collections to scheduled installments of the same account & month
+  var collByAccMonth={};
+  Object.keys(collMap).forEach(function(ck){
+    var c=collMap[ck];
+    var am=c.accountNo+"|"+c.collDate.slice(0,7);
+    collByAccMonth[am]=(collByAccMonth[am]||0)+c.amount;
+  });
+
+  var out=[];
+  Object.keys(schedMap).forEach(function(sk){
+    var it=schedMap[sk];
+    var am=it.accountNo+"|"+it.date.slice(0,7);
+    if(collByAccMonth[am]>0){
+      var applyAmt=Math.min(it.installment, collByAccMonth[am]);
+      it.omniCollected=applyAmt;
+      collByAccMonth[am]=Math.max(0, collByAccMonth[am]-applyAmt);
+    }
+    out.push(it);
+  });
+
   return out;
 }
 
